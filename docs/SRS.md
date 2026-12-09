@@ -56,7 +56,7 @@ In Phase 1 we build:
 
 1. **Socket programs** (`server.py`, `client.py`) that report LOCAL or REMOTE, tested in 4 ways with two laptops.
 2. **A FastAPI backend** on port 8000 with register/login (JWT in a cookie), user and admin roles, and `/health` and `/whoami` endpoints.
-3. **A PostgreSQL 16 database** that only listens on `127.0.0.1`, holding users and **sites**. Each site's origin URL and secret are encrypted with Fernet. Sites are our "form records".
+3. **A PostgreSQL 16+ database** that only listens on `127.0.0.1`, holding users and **sites**. Each site's origin URL and secret are encrypted with Fernet. Sites are our "form records".
 4. **Evidence and a report** that prove each requirement from the Phase 1 PDF.
 
 ### 1.4 Real-life example
@@ -68,7 +68,7 @@ Sara runs a small online shop at `http://127.0.0.1:5001`. She registers on Mini 
 | Term | Meaning in this document |
 |---|---|
 | API | The FastAPI backend, all routes under `/api/v1` |
-| DB | PostgreSQL 16 database named `minicf` |
+| DB | PostgreSQL 16+ database named `minicf` |
 | Site / record | One row in the `sites` table. The PDF calls these "form records". |
 | Server laptop | The laptop running the program under test |
 | Partner device | A second device on the same Wi-Fi as the server laptop, used to connect "from outside". For us it is the member's own phone (Termux on Android, a-Shell on iPhone), because we work from three different homes |
@@ -113,9 +113,9 @@ The `sites` table already has the columns later phases need, so nothing gets reb
 
 | Layer | Choice (fixed by the course) |
 |---|---|
-| Socket programs | Python 3.12 `socket` module (standard library) |
+| Socket programs | Python 3.12+ `socket` module (standard library) |
 | Backend | FastAPI + uvicorn, port 8000 |
-| Database | PostgreSQL 16, SQLAlchemy ORM, psycopg2-binary |
+| Database | PostgreSQL 16+, SQLAlchemy ORM, psycopg2-binary |
 | Security | PyJWT (HS256), bcrypt, cryptography (Fernet), python-dotenv |
 | Testing | curl, FastAPI `/docs` page, `ss`/`netstat`, `nc`/`Test-NetConnection`, bash script |
 | Code sharing | One GitHub repo: `zsohail2407/Mini-Cloudflare` |
@@ -190,7 +190,7 @@ flowchart LR
   subgraph S["Server laptop"]
     C1["client.py / curl / browser"]
     API["FastAPI backend<br/>0.0.0.0:8000"]
-    DB[("PostgreSQL 16<br/>127.0.0.1:5432")]
+    DB[("PostgreSQL 16+<br/>127.0.0.1:5432")]
     SOCK["server.py<br/>127.0.0.1 or 0.0.0.0 : 9000"]
   end
   subgraph P["Partner device: own phone (same home Wi-Fi)"]
@@ -209,7 +209,7 @@ flowchart LR
 | Component | Program | Bind address | Port | Reachable from |
 |---|---|---|---|---|
 | Backend API | uvicorn + FastAPI | `0.0.0.0` | 8000 | Any laptop on the same network |
-| Database | PostgreSQL 16 | `127.0.0.1` | 5432 | The backend on the same laptop only |
+| Database | PostgreSQL 16+ | `127.0.0.1` | 5432 | The backend on the same laptop only |
 | Socket server | `sockets/server.py` | `127.0.0.1` or `0.0.0.0` (command-line argument) | 9000 | Depends on the test (see 5.6) |
 | Socket client | `sockets/client.py` | (OS picks a random source port) | — | — |
 
@@ -501,7 +501,7 @@ Priority: M = Must, S = Should. Test IDs refer to [Section 13](#13-testing-plan)
 
 | ID | Requirement | Pri | Owner | Test |
 |---|---|---|---|---|
-| FR-DB-01 | PostgreSQL 16 listens on `127.0.0.1:5432` only (`listen_addresses = 'localhost'`). | M | Zainab (each member on own laptop) | T-11 |
+| FR-DB-01 | PostgreSQL 16+ listens on `127.0.0.1:5432` only (`listen_addresses = 'localhost'`). | M | Zainab (each member on own laptop) | T-11 |
 | FR-DB-02 | The backend connects through `DATABASE_URL` from `.env`, using SQLAlchemy + psycopg2-binary, with `connect_timeout=3`. | M | Ali | T-10 |
 | FR-DB-03 | Tables `users` and `sites` are created by `Base.metadata.create_all()` at startup. | M | Ali | T-31 |
 | FR-DB-04 | No SQL is built by joining strings. ORM only (the fixed `SELECT 1` in `/health` is allowed). | M | All | Code review |
@@ -666,20 +666,20 @@ curl -v -b "token=<paste token>" $B/sites      # test with a hand-made token (Za
 
 | Tool | Version | Used for |
 |---|---|---|
-| Python | 3.12 | Everything |
+| Python | 3.12 or newer (3.14 works) | Everything |
 | FastAPI + uvicorn | latest | Backend |
 | SQLAlchemy | 2.x | ORM |
 | psycopg2-binary | latest | Postgres driver |
 | Pydantic | 2.x (comes with FastAPI) | Validation |
 | PyJWT, bcrypt, cryptography, python-dotenv, email-validator | latest | Security and config |
-| PostgreSQL | 16 | Database |
+| PostgreSQL | 16 or newer (18 works) | Database |
 | Git + GitHub | any recent | Code sharing, PRs |
 | VS Code | any recent | Editor |
 | curl | any | API tests |
 | bash | Linux bash, or Git Bash / WSL on Windows | `smoke.sh` |
 | Wireshark | optional (Could) | Handshake capture |
 
-**Install before the day:** Python 3.12, Git, VS Code, PostgreSQL 16, curl (and Git Bash on Windows). Zoha (repo owner) adds Ali and Zainab as collaborators; they accept the invite. Follow the one-time setup in [GIT_GUIDE.md](../GIT_GUIDE.md).
+**Install before the day:** Python 3.12+, Git, VS Code, PostgreSQL 16+, curl (and Git Bash on Windows). Zoha (repo owner) adds Ali and Zainab as collaborators; they accept the invite. Follow the one-time setup in [GIT_GUIDE.md](../GIT_GUIDE.md).
 
 ### 9.2 Folder and file structure
 
@@ -920,7 +920,7 @@ Example times for one day. Shift them to your real start time.
 
 | Milestone | When | What is true |
 |---|---|---|
-| M0 Prepared | Before the day | Python 3.12, Git, VS Code, PostgreSQL 16 installed; Ali and Zainab added as repo collaborators; personal branches created; Zoha and Zainab have their phones set up as partner devices (§5.3) |
+| M0 Prepared | Before the day | Python 3.12+, Git, VS Code, PostgreSQL 16+ installed; Ali and Zainab added as repo collaborators; personal branches created; Zoha and Zainab have their phones set up as partner devices (§5.3) |
 | M1 Kickoff done | Session 1, first 45 min (09:00–09:45) | Interfaces I-01 to I-10 agreed; skeleton on `main`; DB created on every laptop; Zoha's and Zainab's laptops can reach their own phones |
 | M2 Sockets proven | End of Session 1 (11:15) | Socket tests 1–4 pass; security helpers written |
 | M3 Foundation merged | Early Session 2 (12:00) | `main` runs, `/docs` loads, seed works |
