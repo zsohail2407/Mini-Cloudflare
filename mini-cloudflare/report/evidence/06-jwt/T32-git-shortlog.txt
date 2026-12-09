@@ -1,0 +1,12 @@
+# T-32 Commits from all three members on main (FR-GIT-01) - 2026-12-09T16:57:52+05:00
+
+$ git shortlog -sn main
+    15	Ali Zafar Awan
+    10	Zainab Tariq
+     7	zsohail2407
+
+$ git log --merges --oneline main   # changes reached main by merging personal branches
+2ec62ab Merge branch 'zainab'
+517a38a Merge remote-tracking branch 'origin/main' into zainab
+2c3bbdc Merge branch 'main' into zoha
+e0eaaf5 Merge branch 'main' into ali

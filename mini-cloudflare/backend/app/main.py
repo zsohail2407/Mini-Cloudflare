@@ -64,7 +64,10 @@ async def validation_error(_request: Request, exc: RequestValidationError) -> JS
 
 @app.exception_handler(StarletteHTTPException)
 async def http_error(_request: Request, exc: StarletteHTTPException) -> JSONResponse:
-    """Every HTTPException a router raises, plus 404 for an unknown path."""
+    """Every HTTPException a router raises, plus 404 for an unknown path or method."""
+    if exc.status_code == 405:
+        # Wrong method on a real path: we use only 200/201/400/401/403/404/500 (FR-API-05).
+        return error_response(404, "Not found")
     message = exc.detail if isinstance(exc.detail, str) else str(exc.detail)
     if exc.status_code == 404 and message == "Not Found":
         message = "Not found"

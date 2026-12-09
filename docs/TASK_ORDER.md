@@ -94,7 +94,7 @@ While waiting, Zainab reads PDF §3.2, 3.5 and 3.6, and drafts `routers/sites.py
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
 | G5 | Zainab | `routers/admin.py` + `routers/health.py`; merge to `main` | G4 |✅|
-| Z6 | Zoha | `report/evidence/` with 7 subfolders; `README.md`, tested in a fresh clone | A4, Z5 | |
+| Z6 | Zoha | `report/evidence/` with 7 subfolders; `README.md`, tested in a fresh clone | A4, Z5 | ✅ |
 
 ### Step 8 — Integrate & collect evidence (Session 3)
 
@@ -102,19 +102,19 @@ While waiting, Zainab reads PDF §3.2, 3.5 and 3.6, and drafts `routers/sites.py
 |---|---|---|---|---|
 | G6 | Zainab | `curl -v` evidence for 200, 201, 400, 401, 403, 404 | G5 |✅|
 | G7 | Zainab | DB evidence: encrypted row vs API, `$2b$` hashes, health true/false, `ss` 5432, 5432 refused | G5, A5 |✅|
-| A7 | Ali | Integration check on merged `main`: admin 200/403/401, secrets check, `git shortlog -sn` | A6, G5, Z4, Z5 | |
+| A7 | Ali | Integration check on merged `main`: admin 200/403/401, secrets check, `git shortlog -sn` | A6, G5, Z4, Z5 | ✅ |
 
 ### Step 9 — Final check on `main` (Session 3)
 
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
-| Z7 | Zoha | Run `smoke.sh` on merged `main` with Ali; save output; check evidence table row by row | A7 | |
+| Z7 | Zoha | Run `smoke.sh` on merged `main` with Ali; save output; check evidence table row by row | A7 | ✅ |
 
 ### Step 10 — Report, demo & viva prep (Session 4)
 
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
-| A8 | Ali | `report/parts/ali.md` (auth, JWT, cookie, weaknesses); viva prep | A7 | |
+| A8 | Ali | `report/parts/ali.md` (auth, JWT, cookie, weaknesses); viva prep | A7 | ✅ |
 | G8 | Zainab | `report/parts/zainab.md` (DB link, encryption, status codes, Q5); viva prep | G7 | |
 | Z8 | Zoha | `report/parts/zoha.md` (sockets, whoami, Q1–Q4, Git history); then join all parts into `report/report.md` | Z7 to start; A8 and G8 before the join | |
 
