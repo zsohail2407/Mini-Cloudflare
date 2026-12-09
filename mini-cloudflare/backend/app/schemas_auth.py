@@ -42,6 +42,16 @@ class LoginIn(BaseModel):
         return value.lower()
 
 
+class ChangePasswordIn(BaseModel):
+    old_password: str  # no length rule: a wrong old password is a 400 from the route
+    new_password: str
+
+    @field_validator("new_password")
+    @classmethod
+    def password_length(cls, value: str) -> str:
+        return check_new_password(value)
+
+
 class UserOut(BaseModel):
     """What register, login and /auth/me put in "data". Never the hash."""
 

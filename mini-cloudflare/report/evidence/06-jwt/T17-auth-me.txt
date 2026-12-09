@@ -1,0 +1,19 @@
+# T-17 /auth/me with the cookie, then without (FR-AUTH-07, FR-ROLE-01) - 2026-12-09T10:29:01+05:00
+
+$ curl -i -b jar.txt http://127.0.0.1:8000/api/v1/auth/me
+HTTP/1.1 200 OK
+date: Wed, 09 Dec 2026 05:29:01 GMT
+server: uvicorn
+content-length: 66
+content-type: application/json
+
+{"ok":true,"data":{"id":7,"email":"user1@test.com","role":"user"}}
+
+$ curl -i http://127.0.0.1:8000/api/v1/auth/me
+HTTP/1.1 401 Unauthorized
+date: Wed, 09 Dec 2026 05:29:01 GMT
+server: uvicorn
+content-length: 59
+content-type: application/json
+
+{"ok":false,"error":{"code":401,"message":"Not logged in"}}

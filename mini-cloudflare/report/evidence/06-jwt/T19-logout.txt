@@ -1,0 +1,20 @@
+# T-19 Logout, then /auth/me (FR-AUTH-05) - 2026-12-09T10:29:01+05:00
+
+$ curl -i -b jar.txt -c jar.txt -X POST http://127.0.0.1:8000/api/v1/auth/logout
+HTTP/1.1 200 OK
+date: Wed, 09 Dec 2026 05:29:01 GMT
+server: uvicorn
+content-length: 43
+content-type: application/json
+set-cookie: token=""; expires=Wed, 09 Dec 2026 05:29:01 GMT; HttpOnly; Max-Age=0; Path=/; SameSite=strict
+
+{"ok":true,"data":{"message":"Logged out"}}
+
+$ curl -i -b jar.txt http://127.0.0.1:8000/api/v1/auth/me
+HTTP/1.1 401 Unauthorized
+date: Wed, 09 Dec 2026 05:29:01 GMT
+server: uvicorn
+content-length: 59
+content-type: application/json
+
+{"ok":false,"error":{"code":401,"message":"Not logged in"}}

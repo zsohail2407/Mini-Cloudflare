@@ -60,14 +60,14 @@ While waiting, Zainab reads PDF §3.2, 3.5 and 3.6, and drafts `routers/sites.py
 
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
-| A4 | Ali | `main.py` (JSON shape, 422→400, error handlers, all routers) + `seed_admin.py`; merge to `main`. Tell the group: "foundation is in" | A3 | |
+| A4 | Ali | `main.py` (JSON shape, 422→400, error handlers, all routers) + `seed_admin.py`; merge to `main`. Tell the group: "foundation is in" | A3 | ✅ |
 | Z5 | Zoha | `scripts/smoke.sh` (14 checks, PASS/FAIL, exit code); merge to `main` | A1 | |
 
 ### Step 5 — Features (Session 2)
 
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
-| A5 | Ali | Register, login (cookie), logout | A4 | |
+| A5 | Ali | Register, login (cookie), logout | A4 | ✅ |
 | G3 | Zainab | Pull foundation, own `.env`, run server, test users + hand-made tokens | A4, G1 | |
 | Z4 | Zoha | `routers/whoami.py`; local test + remote test from own phone; merge to `main` | A4, Z3 | |
 
@@ -75,7 +75,7 @@ While waiting, Zainab reads PDF §3.2, 3.5 and 3.6, and drafts `routers/sites.py
 
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
-| A6 | Ali | Change password, `/auth/me`, cookie-flag + decoded-JWT evidence; merge to `main` | A5 | |
+| A6 | Ali | Change password, `/auth/me`, cookie-flag + decoded-JWT evidence; merge to `main` | A5 | ✅ |
 | G4 | Zainab | Sites CRUD + `/records`, Fernet, 404 ownership rule; merge to `main` | G2, G3 | |
 
 > ### ⏸ **HALFWAY MARK — end of Session 2**

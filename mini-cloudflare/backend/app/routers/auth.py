@@ -14,7 +14,7 @@ from ..config import COOKIE_SECURE, JWT_EXPIRE_MIN
 from ..db import get_db
 from ..deps import COOKIE_NAME, current_user
 from ..models import User
-from ..schemas_auth import LoginIn, RegisterIn, UserOut
+from ..schemas_auth import ChangePasswordIn, LoginIn, RegisterIn, UserOut
 from ..security import create_token, hash_password, verify_password
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -71,3 +71,23 @@ def logout(response: Response, _user: User = Depends(current_user)) -> dict:
     """Needs a login; tells the browser to delete the cookie (FR-AUTH-05)."""
     response.delete_cookie(COOKIE_NAME, **COOKIE_FLAGS)
     return {"ok": True, "data": {"message": "Logged out"}}
+
+
+@router.post("/change-password")
+def change_password(
+    body: ChangePasswordIn,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Needs a login and the right old password (400 if wrong); saves a new bcrypt hash (FR-AUTH-06)."""
+    if not verify_password(body.old_password, user.password_hash):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="Wrong old password")
+    user.password_hash = hash_password(body.new_password)
+    db.commit()
+    return {"ok": True, "data": {"message": "Password changed"}}
+
+
+@router.get("/me")
+def me(user: User = Depends(current_user)) -> dict:
+    """The logged-in user's id, email and role; 401 without a valid cookie (FR-AUTH-07)."""
+    return {"ok": True, "data": _user_data(user)}
