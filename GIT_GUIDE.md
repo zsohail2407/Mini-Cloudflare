@@ -109,7 +109,6 @@ git switch main
 git pull
 git switch member1
 git merge main
-flutter run               # make sure the app still works
 git push
 ```
 
