@@ -36,7 +36,7 @@ This step unblocks everyone.
 |---|---|---|---|---|
 | Kickoff | All | 15 min: agree interfaces I-01 to I-10 ([SRS §11](SRS.md#11-team-roles--work-split)); on a call; confirm Zoha's and Zainab's phones are ready as partner devices (SRS §5.3) | Nothing | ✅ |
 | A1 | Ali | Repo skeleton: `.gitignore` first, folders, `requirements.txt`, `.env.example`, router stubs; merge to `main` at once | Nothing | ✅ |
-| G1 | Zainab | Create `minicf` DB user + database, confirm `127.0.0.1` only; help others with Postgres | Nothing | |
+| G1 | Zainab | Create `minicf` DB user + database, confirm `127.0.0.1` only; help others with Postgres | Nothing |✅|
 | Z1 | Zoha | Own venv + DB; laptop and phone IPs in SRS §5.3; laptop pings own phone; open TCP 9000 and 8000 in the firewall | Nothing | |
 
 ### Step 2 — First code (Session 1)
@@ -44,7 +44,7 @@ This step unblocks everyone.
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
 | A2 | Ali | `config.py`, `db.py`, `models.py` (User, Site) | A1 | ✅ |
-| G2 | Zainab | `schemas_sites.py` (SiteCreate, SiteUpdate, SiteOut) | A1 | |
+| G2 | Zainab | `schemas_sites.py` (SiteCreate, SiteUpdate, SiteOut) | A1 |✅|
 | Z2 | Zoha | `sockets/server.py` + `sockets/client.py`; quick test 1 | Z1 | |
 
 ### Step 3 — Security helpers & socket tests (Session 1)
@@ -68,7 +68,7 @@ While waiting, Zainab reads PDF §3.2, 3.5 and 3.6, and drafts `routers/sites.py
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
 | A5 | Ali | Register, login (cookie), logout | A4 | ✅ |
-| G3 | Zainab | Pull foundation, own `.env`, run server, test users + hand-made tokens | A4, G1 | |
+| G3 | Zainab | Pull foundation, own `.env`, run server, test users + hand-made tokens | A4, G1 |✅|
 | Z4 | Zoha | `routers/whoami.py`; local test + remote test from own phone; merge to `main` | A4, Z3 | |
 
 ### Step 6 — More features (Session 2)
@@ -76,7 +76,7 @@ While waiting, Zainab reads PDF §3.2, 3.5 and 3.6, and drafts `routers/sites.py
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
 | A6 | Ali | Change password, `/auth/me`, cookie-flag + decoded-JWT evidence; merge to `main` | A5 | ✅ |
-| G4 | Zainab | Sites CRUD + `/records`, Fernet, 404 ownership rule; merge to `main` | G2, G3 | |
+| G4 | Zainab | Sites CRUD + `/records`, Fernet, 404 ownership rule; merge to `main` | G2, G3 |✅|
 
 > ### ⏸ **HALFWAY MARK — end of Session 2**
 > All of these must be true. Check them together before the break:
@@ -93,7 +93,7 @@ While waiting, Zainab reads PDF §3.2, 3.5 and 3.6, and drafts `routers/sites.py
 
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
-| G5 | Zainab | `routers/admin.py` + `routers/health.py`; merge to `main` | G4 | |
+| G5 | Zainab | `routers/admin.py` + `routers/health.py`; merge to `main` | G4 |✅|
 | Z6 | Zoha | `report/evidence/` with 7 subfolders; `README.md`, tested in a fresh clone | A4, Z5 | |
 
 ### Step 8 — Integrate & collect evidence (Session 3)
