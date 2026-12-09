@@ -71,7 +71,7 @@ Sara runs a small online shop at `http://127.0.0.1:5001`. She registers on Mini 
 | DB | PostgreSQL 16 database named `minicf` |
 | Site / record | One row in the `sites` table. The PDF calls these "form records". |
 | Server laptop | The laptop running the program under test |
-| Partner laptop | A second laptop on the same Wi-Fi/hotspot, used to connect "from outside" |
+| Partner device | A second device on the same Wi-Fi as the server laptop, used to connect "from outside". For us it is the member's own phone (Termux on Android, a-Shell on iPhone), because we work from three different homes |
 | Session | One work block of about 2 hours. The project has 4 sessions in one day. |
 | PR | Pull request on GitHub, from a personal branch to `main` |
 
@@ -90,7 +90,7 @@ A small, working, well-tested Phase 1 that every member can explain in the viva,
 | ID | Goal |
 |---|---|
 | G-01 | Pass all 4 socket tests and explain each result |
-| G-02 | Show `/whoami` as `local` from our PC and `remote` from a partner's PC |
+| G-02 | Show `/whoami` as `local` from our PC and `remote` from a partner device (a phone on the same Wi-Fi) |
 | G-03 | Register, login, logout and change password work through the API |
 | G-04 | Site records are saved and returned, with sensitive fields encrypted in the DB |
 | G-05 | Admin-only route returns 403 for a normal user and 401 when logged out |
@@ -119,7 +119,7 @@ The `sites` table already has the columns later phases need, so nothing gets reb
 | Security | PyJWT (HS256), bcrypt, cryptography (Fernet), python-dotenv |
 | Testing | curl, FastAPI `/docs` page, `ss`/`netstat`, `nc`/`Test-NetConnection`, bash script |
 | Code sharing | One GitHub repo: `zsohail2407/Mini-Cloudflare` |
-| Network | Two or three laptops on the same Wi-Fi or a phone hotspot |
+| Network | Each member's home Wi-Fi: one laptop plus the member's own phone as the partner device (we work from three different homes) |
 
 We do **not** use Cisco Packet Tracer or GNS3. All project files are text, so Git can merge them.
 
@@ -131,7 +131,7 @@ We do **not** use Cisco Packet Tracer or GNS3. All project files are text, so Gi
 |---|---|
 | **Site owner** (normal user) | Create an account, log in, and manage their own sites privately |
 | **Admin** | See all users and all sites |
-| **Outside client** (partner laptop) | Reach the API and the socket server, but never the database |
+| **Outside client** (partner device) | Reach the API and the socket server, but never the database |
 | **TA / examiner** | See proof for every requirement, and ask any member to explain their part |
 | **Team member** (developer) | Clone the repo, fill `.env`, and run everything by following the README |
 
@@ -144,7 +144,7 @@ We do **not** use Cisco Packet Tracer or GNS3. All project files are text, so Gi
 | US-03 | As a site owner, I want to see, edit and delete only my own sites. |
 | US-04 | As a site owner, I want to change my password and log out. |
 | US-05 | As an admin, I want to list all users and all sites, and a normal user must not be able to. |
-| US-06 | As a student on a partner laptop, I want to connect to `server.py` and to `/whoami` and see `REMOTE` with my own IP. |
+| US-06 | As a student on a partner device, I want to connect to `server.py` and to `/whoami` and see `REMOTE` with my own IP. |
 | US-07 | As a student on the server laptop, I want to see `LOCAL`, and understand why the IP is `127.0.0.1` in one test and the LAN IP in another. |
 | US-08 | As a TA, I want to run one script (`smoke.sh`) and see PASS/FAIL for the main API checks. |
 | US-09 | As a new team member, I want to set up the project in under 15 minutes using the README. |
@@ -165,7 +165,7 @@ We do **not** use Cisco Packet Tracer or GNS3. All project files are text, so Gi
 | Must | Sites CRUD with Fernet-encrypted origin URL and secret, ownership rule | Zainab |
 | Must | `GET /admin/users` (admin-only route) | Zainab |
 | Must | `/health` with `database: true/false` | Zainab |
-| Must | Postgres on `127.0.0.1` only; 5432 refused from partner laptop | Zainab |
+| Must | Postgres on `127.0.0.1` only; 5432 refused from a partner device | Zainab |
 | Must | `.env` never committed, `.env.example` committed | Ali |
 | Must | Evidence folder, report, answers to Q1–Q5 | All (Zoha assembles) |
 | Should | `GET /records` alias, `GET /admin/sites`, masked secret `****abcd` | Zainab |
@@ -193,7 +193,7 @@ flowchart LR
     DB[("PostgreSQL 16<br/>127.0.0.1:5432")]
     SOCK["server.py<br/>127.0.0.1 or 0.0.0.0 : 9000"]
   end
-  subgraph P["Partner laptop (same Wi-Fi / hotspot)"]
+  subgraph P["Partner device: own phone (same home Wi-Fi)"]
     C2["client.py / curl"]
   end
   C1 -->|HTTP| API
@@ -215,17 +215,39 @@ flowchart LR
 
 ### 5.3 Network setup and IP record
 
-Phase 1 has no routers or VLANs. We use one existing network: home Wi-Fi, the university Wi-Fi, or a **phone hotspot** (safest, because some Wi-Fi networks block laptop-to-laptop traffic).
+Phase 1 has no routers or VLANs. **We work from three different homes**, so our laptops are never on one network. Instead, each member who runs a two-device test uses **their own phone on their own home Wi-Fi** as the partner device (OD-06). For the tests this is the same thing as a partner laptop: a second machine with its own LAN IP connects to the server laptop "from outside".
 
-Fill this table during the kickoff (interface I-07) and copy the real values into the report:
+Fill this table on the day (interface I-07) and copy the real values into the report. Fill in the IPs on the day, not earlier, because home routers can hand out new addresses.
 
-| Member | Laptop OS | Network used | LAN IP | Role in the tests |
-|---|---|---|---|---|
-| Zoha | | | | Server laptop for socket tests 1–4 and for `/whoami` (T-06, T-07) |
-| Ali | | | | Partner laptop for Zoha's `/whoami` remote test (T-07) |
-| Zainab | | | | Partner laptop for Zoha's socket tests 2 and 4; DB laptop for the "5432 refused" test (Zoha or Ali is the partner) |
+| Member | Laptop OS | Network | Laptop LAN IP | Partner device | Partner IP | Two-device tests |
+|---|---|---|---|---|---|---|
+| Zoha | Linux | Zoha's home Wi-Fi | | Own phone | | Socket tests 2 and 4 (T-02, T-04), `/whoami` remote (T-07) |
+| Zainab | Linux | Zainab's home Wi-Fi | | Own phone | | 5432 refused (T-11) |
+| Ali | Linux | Ali's home Wi-Fi | | — | — | None (all of Ali's tests run on one laptop) |
 
-Find the LAN IP with `ip a` (Linux), `ipconfig` (Windows) or `ipconfig getifaddr en0` (Mac). It usually looks like `192.168.x.x` or `10.x.x.x`.
+Nobody borrows a teammate's laptop, so no time slots need booking (R-09).
+
+**Find the IPs.** Laptop: `ip a` (Linux), `ipconfig` (Windows) or `ipconfig getifaddr en0` (Mac). Phone: Settings → Wi-Fi → your network → IP address. Both usually look like `192.168.x.x` or `10.x.x.x` and should share the first three numbers.
+
+**Set up the phone (before the day, about 10 minutes):**
+
+1. Connect the phone to the **same home Wi-Fi** as the laptop, and turn off mobile data so it cannot take another route.
+2. **Android:** install **Termux** from F-Droid (the Play Store version is out of date), then run `pkg install python curl netcat-openbsd`. **iPhone:** install **a-Shell** from the App Store (it has `python3` and `curl`).
+3. Copy `sockets/client.py` to the phone (USB cable, or email/Drive it to yourself). In Termux run `termux-setup-storage` once, then `cp ~/storage/downloads/client.py ~`. On iPhone, save it into a-Shell's folder from the Files app.
+4. From the laptop, run `ping <phone IP>`. If it answers, the network is ready.
+
+**Phone commands for the tests:**
+
+| Test | Run on the phone |
+|---|---|
+| T-02, T-04 | `python client.py <laptop LAN IP> --msg hi` |
+| T-07 | `curl http://<laptop LAN IP>:8000/api/v1/whoami` |
+| T-11 | `nc -vz <laptop LAN IP> 5432` (if `nc` is missing: `curl -v telnet://<laptop LAN IP>:5432`) |
+
+**If the home Wi-Fi blocks phone ↔ laptop traffic (AP isolation, R-03):**
+
+1. **Fallback 1:** turn on the phone's own hotspot and connect the laptop to it. The phone and laptop are then on one network. Use the laptop's new IP from `ip a`.
+2. **Fallback 2:** install **Tailscale** (free) on the laptop and the phone, logged into the same account, and use the `100.x.y.z` addresses it shows. Open the ports on that interface with `sudo ufw allow in on tailscale0 to any port 9000,8000 proto tcp`. Say in the report why the IPs start with `100.`: Tailscale makes a virtual private network on top of the internet.
 
 ### 5.4 Message formats
 
@@ -259,6 +281,20 @@ Response `201`:
 **`/health` response:** `{"ok": true, "data": {"hostname": "zoha-laptop", "ip": "192.168.1.5", "database": true}}`
 
 **`/whoami` response:** `{"ok": true, "data": {"client_ip": "192.168.1.7", "server_ip": "192.168.1.5", "verdict": "remote"}}`
+
+**What `data` holds for each route (I-02):**
+
+| Route | `data` |
+|---|---|
+| `POST /auth/register`, `POST /auth/login`, `GET /auth/me` | `{"id", "email", "role"}`. Login **never** puts the token in the body, only in the cookie. |
+| `POST /auth/logout` | `{"message": "Logged out"}` |
+| `POST /auth/change-password` | `{"message": "Password changed"}` |
+| `POST /sites`, `GET /sites/{id}`, `PATCH /sites/{id}` | One site object, shaped like the example above (`SiteOut`) |
+| `GET /sites`, `GET /records`, `GET /admin/sites` | A JSON list of site objects: `"data": [ {...}, {...} ]` (empty list `[]` if none) |
+| `DELETE /sites/{id}` | `{"id": 1}` (the id that was deleted) |
+| `GET /admin/users` | A list of `{"id", "email", "role", "created_at"}` (never the hash) |
+
+**Error `message` format:** short, and names the field when there is one: `"Invalid input: slug"`, `"Email already registered"`, `"Slug already taken"`, `"Wrong email or password"`, `"Not logged in"`, `"Admin only"`, `"Site not found"`, `"Internal server error"`.
 
 **Socket messages (plain UTF-8 text over TCP, at most 1024 bytes per message):**
 
@@ -313,9 +349,9 @@ sequenceDiagram
 | Test | Server binds to | Client runs on | Client connects to | Expected result |
 |---|---|---|---|---|
 | 1 | `127.0.0.1` | Same laptop | `127.0.0.1` | Connected, LOCAL, client IP `127.0.0.1` |
-| 2 | `127.0.0.1` | Partner laptop | Server's LAN IP | Connection refused |
+| 2 | `127.0.0.1` | Partner phone | Server's LAN IP | Connection refused |
 | 3 | `0.0.0.0` | Same laptop | Server's LAN IP | Connected, LOCAL, client IP = server's own LAN IP |
-| 4 | `0.0.0.0` | Partner laptop | Server's LAN IP | Connected, REMOTE, client IP = partner's IP |
+| 4 | `0.0.0.0` | Partner phone | Server's LAN IP | Connected, REMOTE, client IP = partner's IP |
 
 **LOCAL rule:** the client IP starts with `127.` **or** is one of the server laptop's own addresses. Everything else is REMOTE. `/whoami` uses the same rule.
 
@@ -325,6 +361,23 @@ sequenceDiagram
 |---|---|---|
 | `users` | `id`, `email` (unique), `password_hash`, `role` (`user`/`admin`, default `user`), `created_at` | bcrypt hash only. The first admin comes from `scripts/seed_admin.py`, never from public register. |
 | `sites` | `id`, `owner_id` (FK users), `name`, `slug` (unique), `origin_url_enc`, `origin_secret_enc`, `cache_enabled` (default true), `cache_ttl_s` (default 60), `rate_limit_per_min` (default 60), `status` (`active`/`suspended`, default `active`), `created_at` | `*_enc` columns hold Fernet ciphertext. Cache, rate-limit and status columns are unused in Phase 1, but we add them now because `create_all()` never changes an existing table. |
+
+**Column types (I-05), as written in `models.py`:**
+
+| Column | SQLAlchemy type | Rules |
+|---|---|---|
+| `users.id`, `sites.id` | `Integer` | primary key |
+| `users.email` | `String(254)` | unique, not null, stored lower-case |
+| `users.password_hash` | `String(60)` | not null (a bcrypt hash is exactly 60 characters) |
+| `users.role` | `String(10)` | not null, default `"user"` |
+| `sites.owner_id` | `Integer`, `ForeignKey("users.id", ondelete="CASCADE")` | not null, indexed |
+| `sites.name` | `String(80)` | not null |
+| `sites.slug` | `String(40)` | unique, not null |
+| `sites.origin_url_enc`, `sites.origin_secret_enc` | `Text` | not null (Fernet ciphertext is longer than the input) |
+| `sites.cache_enabled` | `Boolean` | not null, default `True` |
+| `sites.cache_ttl_s`, `sites.rate_limit_per_min` | `Integer` | not null, default `60` |
+| `sites.status` | `String(10)` | not null, default `"active"` |
+| `created_at` (both tables) | `DateTime(timezone=True)` | not null, `server_default=func.now()` |
 
 ### 5.8 API endpoints
 
@@ -523,6 +576,8 @@ ADMIN_PASSWORD=
 
 Each member makes their **own** secrets. Ciphertext made with one member's `FERNET_KEY` cannot be read with another member's key. That is expected.
 
+In your own `.env`, set `ADMIN_EMAIL=admin1@test.com` so the seeded admin is the agreed test account (I-10). `.env.example` keeps it empty, like every other value.
+
 ### 7.4 Running the backend
 
 ```bash
@@ -537,6 +592,8 @@ python ../scripts/seed_admin.py                      # creates the admin once (s
 |---|---|
 | `db.py` | `create_engine(DATABASE_URL, pool_pre_ping=True, connect_args={"connect_timeout": 3})`; `get_db()` yields a session and closes it |
 | `security.py` | `hash_password(plain) -> str`, `verify_password(plain, hashed) -> bool`, `create_token(user_id, role) -> str`, `decode_token(token) -> dict`, `encrypt_text(plain) -> str`, `decrypt_text(cipher) -> str` |
+| `security.py` (errors) | `decode_token` lets PyJWT's `jwt.InvalidTokenError` through (this also covers an expired token); `decrypt_text` lets `cryptography.fernet.InvalidToken` through. Callers catch them. |
+| `deps.py` | `current_user(request: Request, db: Session = Depends(get_db)) -> User`: reads cookie `token`, 401 on any failure. `require_admin(user: User = Depends(current_user)) -> User`: 403 if `user.role != "admin"`. Routers use `Depends(current_user)` or `Depends(require_admin)`. |
 | `security.py` (JWT) | `jwt.encode({"sub": str(user_id), "role": role, "iat": now, "exp": now + timedelta(minutes=JWT_EXPIRE_MIN)}, JWT_SECRET, algorithm="HS256")` |
 | `routers/auth.py` | `response.set_cookie("token", jwt, httponly=True, secure=COOKIE_SECURE, samesite="strict", max_age=JWT_EXPIRE_MIN * 60)` |
 | `main.py` | `@app.exception_handler(RequestValidationError)` returns `JSONResponse(status_code=400, content={"ok": False, "error": {"code": 400, "message": ...}})`; same shape for `HTTPException` and `Exception` (500) |
@@ -599,7 +656,7 @@ curl -v -b "token=<paste token>" $B/sites      # test with a hand-made token (Za
 | NFR-NAME-01 | Naming | Python files and functions use `snake_case`. Classes use `PascalCase`. Env keys use `UPPER_SNAKE_CASE`. |
 | NFR-NAME-02 | Naming | URL paths are lowercase. Multi-word paths use hyphens (`/change-password`). |
 | NFR-NAME-03 | Naming | Commit messages start with the task ID: `G4: add GET /sites/{id}`. |
-| NFR-NAME-04 | Naming | Evidence files say what they show, e.g. `test4-server-console.png`, `health-false-after-stop.txt`. |
+| NFR-NAME-04 | Naming | Evidence files start with the test ID from §13, then say what they show, in lowercase with hyphens: `T04-server-console.png`, `T09-health-false-after-stop.txt`, `T07-whoami-remote.txt`. If one test needs several files, add a short word to tell them apart (`T04-client-console.png`). |
 
 ---
 
@@ -755,11 +812,11 @@ All three agree on these before anyone writes code. After that, each person can 
 |---|---|---|
 | I-01 | API table: paths, methods, auth, status codes, owners | §5.8 |
 | I-02 | JSON success and error shape | §5.4 |
-| I-03 | `security.py` function names and arguments | §7.5 |
+| I-03 | `security.py` function names and arguments, plus `get_db`, `current_user`, `require_admin` and the errors they raise | §7.5 |
 | I-04 | `.env` keys | §7.3 |
 | I-05 | `users` and `sites` columns and defaults | §5.7 |
 | I-06 | File ownership | §9.2, §9.3 |
-| I-07 | Test network (which Wi-Fi/hotspot), each laptop's LAN IP, who is server and who is partner | §5.3 |
+| I-07 | Test network (each member's home Wi-Fi), laptop and phone LAN IPs, who uses a phone as partner device | §5.3 |
 | I-08 | Evidence folder names and file naming | §9.4, NFR-NAME-04 |
 | I-09 | Branch names and the review ring | §9.5 |
 | I-10 | Test accounts: `user1@test.com`, `user2@test.com`, `admin1@test.com` (passwords shared only in person) | §7.8 |
@@ -791,17 +848,17 @@ Each task takes 20–90 minutes. "Est." is a rough guess. Progress ticks are kep
 | G4 | `routers/sites.py`: POST, GET list (+ `?all=true`), GET one, PATCH, DELETE, `/records` alias, Fernet encrypt/decrypt, 404 ownership rule; PR | 2 | 90 min | T-20 to T-25 and T-27 pass |
 | G5 | `routers/admin.py` (`/admin/users`, `/admin/sites`) and `routers/health.py`; PR | 3 | 45 min | `/health` shows `database: true`; admin route works with admin token |
 | G6 | Status-code evidence: save one `curl -v` + backend log line for 200, 201, 400, 401, 403, 404 to `05-status-codes/` | 3 | 30 min | Six files saved |
-| G7 | Database evidence: encrypted row vs API, `$2b$` hashes, health true then false, `ss` for 5432, 5432 refused from partner laptop | 3 | 45 min | T-08–T-11, T-20, T-28 pass; files in `04-`, `07-`, `02-` |
+| G7 | Database evidence: encrypted row vs API, `$2b$` hashes, health true then false, `ss` for 5432, 5432 refused from own phone (§5.3) | 3 | 45 min | T-08–T-11, T-20, T-28 pass; files in `04-`, `07-`, `02-` |
 | G8 | Write `report/parts/zainab.md` (DB link, encryption, sites CRUD, status codes, Q5); viva prep | 4 | 60 min | Part done; can explain 404 ownership, masked secret, Q5 |
 
 #### Zoha Sohail — `Z`
 
 | ID | Task | Session | Est. | Done when |
 |---|---|---|---|---|
-| Z1 | Own venv and local DB (§7.1–7.2); find each laptop's LAN IP; check laptops can reach each other (`ping`); open TCP 9000 and 8000 in the firewall | 1 | 30 min | IP table in §5.3 filled; ping works both ways |
+| Z1 | Own venv and local DB (§7.1–7.2); laptop and phone LAN IPs on home Wi-Fi; laptop can `ping` own phone; open TCP 9000 and 8000 in the firewall | 1 | 30 min | Zoha's row in the §5.3 table filled; ping to the phone works |
 | Z2 | `sockets/server.py` and `sockets/client.py` (with `--msg`, `--hold`); quick test 1 on own laptop | 1 | 30 min | Test 1 prints `LOCAL` |
-| Z3 | Socket tests 1–4 with a partner laptop (needs Zainab's laptop ~10 min); `ss`/`netstat` capture with `--hold 30`; fill the real test table; PR | 1 | 60 min | T-01 to T-05 pass; screenshots in `01-` and `02-` |
-| Z4 | `routers/whoami.py` with the same LOCAL rule; test local from own laptop and remote from a partner; PR | 2 | 45 min | T-06, T-07 pass; outputs in `03-whoami/` |
+| Z3 | Socket tests 1–4 with own phone as partner device (§5.3); `ss`/`netstat` capture with `--hold 30`; fill the real test table; PR | 1 | 60 min | T-01 to T-05 pass; screenshots in `01-` and `02-` |
+| Z4 | `routers/whoami.py` with the same LOCAL rule; test local from own laptop and remote from own phone; PR | 2 | 45 min | T-06, T-07 pass; outputs in `03-whoami/` |
 | Z5 | `scripts/smoke.sh`: 14 checks (see T-31), PASS/FAIL per line, random email, non-zero exit on failure; PR | 2 | 60 min | Script runs; the checks for routes already merged pass |
 | Z6 | Create `report/evidence/` with the 7 subfolders; write `README.md` and test it by following it in a fresh clone | 3 | 45 min | T-34 passes |
 | Z7 | Run `smoke.sh` on merged `main` (with Ali); save output; check the evidence table row by row and chase missing files | 3 | 30 min | T-31, T-33 pass |
@@ -822,7 +879,7 @@ Each task takes 20–90 minutes. "Est." is a rough guess. Progress ticks are kep
 | G2 | A1 | Needs the repo folders |
 | Z2 | Z1 | Needs Python env and the IPs |
 | A3 | A2 | Needs config and models |
-| Z3 | Z2 | Needs the socket programs (+ a partner laptop for 10 min) |
+| Z3 | Z2 | Needs the socket programs (+ own phone set up as partner device) |
 | A4 | A3 | `main.py` imports deps and security |
 | Z5 | A1 | Needs the repo; written against the API table (§5.8) |
 | A5 | A4 | Needs the running app |
@@ -863,8 +920,8 @@ Example times for one day. Shift them to your real start time.
 
 | Milestone | When | What is true |
 |---|---|---|
-| M0 Prepared | Before the day | Python 3.12, Git, VS Code, PostgreSQL 16 installed; Ali and Zainab added as repo collaborators; personal branches created |
-| M1 Kickoff done | Session 1, first 45 min (09:00–09:45) | Interfaces I-01 to I-10 agreed; skeleton on `main`; DB created on every laptop; laptops can reach each other |
+| M0 Prepared | Before the day | Python 3.12, Git, VS Code, PostgreSQL 16 installed; Ali and Zainab added as repo collaborators; personal branches created; Zoha and Zainab have their phones set up as partner devices (§5.3) |
+| M1 Kickoff done | Session 1, first 45 min (09:00–09:45) | Interfaces I-01 to I-10 agreed; skeleton on `main`; DB created on every laptop; Zoha's and Zainab's laptops can reach their own phones |
 | M2 Sockets proven | End of Session 1 (11:15) | Socket tests 1–4 pass; security helpers written |
 | M3 Foundation merged | Early Session 2 (12:00) | `main` runs, `/docs` loads, seed works |
 | **M4 HALFWAY** | **End of Session 2 (13:45)** | See §11.3 |
@@ -889,16 +946,16 @@ Fill the **Pass/Fail** column with ✅ or ❌ while testing. Save the output of 
 | ID | Test | Steps | Expected result | Owner | Req | Pass/Fail |
 |---|---|---|---|---|---|---|
 | T-01 | Socket test 1 | `server.py 127.0.0.1`; on same laptop `client.py 127.0.0.1` | Connected, `LOCAL`, client IP `127.0.0.1` | Zoha | FR-SOCK-01–05 | |
-| T-02 | Socket test 2 | `server.py 127.0.0.1`; on partner laptop `client.py <server LAN IP>` | `CONNECTION REFUSED` | Zoha | FR-SOCK-06 | |
+| T-02 | Socket test 2 | `server.py 127.0.0.1`; on partner phone `client.py <server LAN IP>` | `CONNECTION REFUSED` | Zoha | FR-SOCK-06 | |
 | T-03 | Socket test 3 | `server.py 0.0.0.0`; on same laptop `client.py <own LAN IP>` | Connected, `LOCAL`, client IP = own LAN IP | Zoha | FR-SOCK-03 | |
-| T-04 | Socket test 4 | `server.py 0.0.0.0`; on partner laptop `client.py <server LAN IP>` | Connected, `REMOTE`, client IP = partner's IP | Zoha | FR-SOCK-03 | |
+| T-04 | Socket test 4 | `server.py 0.0.0.0`; on partner phone `client.py <server LAN IP>` | Connected, `REMOTE`, client IP = partner's IP | Zoha | FR-SOCK-03 | |
 | T-05 | Live socket connection | `client.py <ip> --hold 30`; within 30 s run `ss -tnp \| grep 9000` | One `ESTABLISHED` line; 4-tuple labelled in the screenshot | Zoha | FR-SOCK-04, 07 | |
 | T-06 | whoami local | On API laptop: `curl http://127.0.0.1:8000/api/v1/whoami` | `verdict: local`, client IP `127.0.0.1` | Zoha | FR-WHO-01, 02 | |
-| T-07 | whoami remote | On partner laptop: `curl http://<API LAN IP>:8000/api/v1/whoami` | `verdict: remote`, client IP = partner's IP | Zoha | FR-WHO-01, FR-API-06 | |
+| T-07 | whoami remote | On partner phone: `curl http://<API LAN IP>:8000/api/v1/whoami` | `verdict: remote`, client IP = partner's IP | Zoha | FR-WHO-01, FR-API-06 | |
 | T-08 | Health true | `curl .../api/v1/health` | 200, hostname, IP = `SERVER_IP`, `database: true` | Zainab | FR-HEALTH-01 | |
 | T-09 | Health false | Stop Postgres; call `/health`; start Postgres; call again | 200 with `database: false`, then `true` | Zainab | FR-HEALTH-02 | |
 | T-10 | Backend→DB connection | With API running: `ss -tnp \| grep 5432` | Both ends `127.0.0.1` | Zainab | FR-DB-02 | |
-| T-11 | DB refused from outside | Partner laptop: `nc -vz <LAN IP> 5432` / `Test-NetConnection` | Refused / failed | Zainab | FR-DB-01 | |
+| T-11 | DB refused from outside | Partner phone: `nc -vz <LAN IP> 5432` (or `curl -v telnet://<LAN IP>:5432`) | Refused / failed | Zainab | FR-DB-01 | |
 | T-12 | Register | POST `/auth/register` with a new email | 201, role `user`, no hash in response | Ali | FR-AUTH-01 | |
 | T-13 | Bad input is 400 | Register with `"email":"not-an-email"` | 400 in the standard error shape (not 422) | Ali | FR-API-03, 04 | |
 | T-14 | Duplicate email | Register the same email twice | Second call 400 | Ali | FR-AUTH-01 | |
@@ -934,13 +991,13 @@ Fill the **Pass/Fail** column with ✅ or ❌ while testing. Save the output of 
 |---|---|---|---|---|
 | R-01 | One day is very tight | High | High | Small tasks, clear order, halfway check; drop Could, then Should, never Must |
 | R-02 | Ali's foundation is late, so Zainab and Zoha wait | Medium | High | A1 first thing; Zainab drafts `sites.py` from the agreed interfaces while waiting; Zoha's sockets need no backend |
-| R-03 | Wi-Fi blocks laptop-to-laptop traffic (AP isolation) | Medium | High | Test in Z1 in the first hour; use a phone hotspot |
+| R-03 | Home Wi-Fi blocks phone ↔ laptop traffic (AP isolation, guest network) | Medium | High | Check with `ping` before the day; fallback 1: laptop joins the phone's own hotspot; fallback 2: Tailscale (§5.3) |
 | R-04 | Firewall blocks tests 4 / whoami remote | High | Medium | Open TCP 9000 and 8000 in Z1 (§7.7) |
 | R-05 | Postgres install or `listen_addresses` problems (especially Windows) | Medium | High | Install before the day; Zainab helps in G1 |
 | R-06 | A secret gets committed | Low | High | `.gitignore` is the first commit; check in A7; if it happens, make new keys |
 | R-07 | Merge conflicts | Low | Medium | One owner per file; report parts in separate files; one merge at a time |
 | R-08 | A PR waits for review | Medium | Medium | Review ring (§9.5); reviewer answers within 15 min |
-| R-09 | Partner laptop not free for tests 2, 4, whoami remote, 5432 refused | Medium | Medium | Book 10-minute slots in the kickoff |
+| R-09 | Zoha or Zainab has no second device at home | Low | Medium | Borrow a family member's phone or laptop on the same Wi-Fi; else Tailscale (§5.3) |
 | R-10 | TA does not accept Mini Cloudflare or a 3-person group | Low | High | Ask early (OD-01, OD-02); sites already act as form records |
 | R-11 | A member cannot explain their part in the viva | Medium | High | Everyone writes their own report part; rehearsal in Session 4 |
 
@@ -964,7 +1021,8 @@ Fill the **Pass/Fail** column with ✅ or ❌ while testing. Save the output of 
 | OD-03 | What is the exact deadline (date and time)? | Course / TA | End of the planned day |
 | OD-04 | Report format: Markdown → PDF, or Word? | All three | `report/report.md`, exported to PDF |
 | OD-05 | ~~Update `GIT_GUIDE.md` to match this plan~~ **Done** (2026-12-09): personal branches, PR + review ring, task IDs, file ownership | All three | — |
-| OD-06 | Which network for the tests (home Wi-Fi, university Wi-Fi, phone hotspot)? | All three, in kickoff | Phone hotspot |
+| OD-06 | ~~Which network for the tests (home Wi-Fi, university Wi-Fi, phone hotspot)?~~ **Decided** (2026-12-09): we work from three homes, so each member's home Wi-Fi with their own phone as the partner device; all laptops on Linux (§5.3) | All three, in kickoff | — |
+| OD-09 | Does the TA accept a phone (or Tailscale `100.x` IPs) as the partner machine for tests 2, 4, whoami remote and 5432 refused? | TA | Yes: a phone on the same Wi-Fi behaves exactly like a partner laptop |
 | OD-07 | Format of the viva / demo (live, recorded, per member)? | TA | Live, each member explains their own part |
 | OD-08 | Split `system.py` into `health.py` and `whoami.py` (differs from the master doc)? | All three | Yes, split (one owner per file) |
 

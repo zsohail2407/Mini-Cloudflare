@@ -16,9 +16,11 @@ Go through the steps from top to bottom. Tasks in the same step can be done at t
 
 **Legend:** ✅ = done · 🔄 = must be redone or re-tested · empty = not done yet
 
-**Before the day (everyone):** install Python 3.12, Git, VS Code, PostgreSQL 16 and curl (plus Git Bash on Windows), get repo access (Zoha adds Ali and Zainab as collaborators), and create your personal branch (`ali`, `zainab` or `zoha`). Steps: [GIT_GUIDE.md](../GIT_GUIDE.md) → One-time setup.
+**Before the day (everyone):** install Python 3.12, Git, VS Code, PostgreSQL 16 and curl (plus Git Bash on Windows), get repo access (Zoha adds Ali and Zainab as collaborators), and create your personal branch (`ali`, `zainab` or `zoha`). **Zoha and Zainab:** also set up your phone as the partner device (Termux or a-Shell, `client.py` copied, laptop can `ping` it): [SRS §5.3](SRS.md#53-network-setup-and-ip-record). Steps: [GIT_GUIDE.md](../GIT_GUIDE.md) → One-time setup.
 
 **Git in one line:** work on your own branch → PR to `main` → the next person in the review ring reviews and merges (**Ali's PRs → Zoha, Zoha's PRs → Zainab, Zainab's PRs → Ali**) → everyone merges `main` into their branch. Never commit `.env`. All project files are text (no Packet Tracer `.pkt` files), so each file has one owner. Ali owns `main.py`, the one file where all parts are combined.
+
+**We work from three homes.** Code, reviews and merges go through GitHub. Do the kickoff, the halfway check, Z7 and the rehearsal together on a call (Meet or Discord, with screen sharing). Two-device tests use your **own phone** on your home Wi-Fi as the partner device, so nobody waits for a teammate's laptop.
 
 ---
 
@@ -30,10 +32,10 @@ This step unblocks everyone.
 
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
-| Kickoff | All | 15 min: agree interfaces I-01 to I-10 ([SRS §11](SRS.md#11-team-roles--work-split)); choose the network; book partner-laptop slots | Nothing | |
+| Kickoff | All | 15 min: agree interfaces I-01 to I-10 ([SRS §11](SRS.md#11-team-roles--work-split)); on a call; confirm Zoha's and Zainab's phones are ready as partner devices (SRS §5.3) | Nothing | |
 | A1 | Ali | Repo skeleton: `.gitignore` first, folders, `requirements.txt`, `.env.example`, router stubs; PR (Zoha merges at once) | Nothing | |
 | G1 | Zainab | Create `minicf` DB user + database, confirm `127.0.0.1` only; help others with Postgres | Nothing | |
-| Z1 | Zoha | Own venv + DB; LAN IPs in SRS §5.3; ping between laptops; open TCP 9000 and 8000 in the firewall | Nothing | |
+| Z1 | Zoha | Own venv + DB; laptop and phone IPs in SRS §5.3; laptop pings own phone; open TCP 9000 and 8000 in the firewall | Nothing | |
 
 ### Step 2 — First code (Session 1)
 
@@ -48,7 +50,7 @@ This step unblocks everyone.
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
 | A3 | Ali | `security.py` (6 helpers) + `deps.py` (401 / 403) | A2 | |
-| Z3 | Zoha | Socket tests 1–4 with Zainab's laptop, `ss`/`netstat` capture, real test table; PR | Z2 | |
+| Z3 | Zoha | Socket tests 1–4 with own phone as partner, `ss`/`netstat` capture, real test table; PR | Z2 | |
 
 While waiting, Zainab reads PDF §3.2, 3.5 and 3.6, and drafts `routers/sites.py` against the agreed function names (I-03).
 
@@ -65,7 +67,7 @@ While waiting, Zainab reads PDF §3.2, 3.5 and 3.6, and drafts `routers/sites.py
 |---|---|---|---|---|
 | A5 | Ali | Register, login (cookie), logout | A4 | |
 | G3 | Zainab | Pull foundation, own `.env`, run server, test users + hand-made tokens | A4, G1 | |
-| Z4 | Zoha | `routers/whoami.py`; local test + remote test from Ali's laptop; PR | A4, Z3 | |
+| Z4 | Zoha | `routers/whoami.py`; local test + remote test from own phone; PR | A4, Z3 | |
 
 ### Step 6 — More features (Session 2)
 
@@ -137,7 +139,7 @@ While waiting, Zainab reads PDF §3.2, 3.5 and 3.6, and drafts `routers/sites.py
 | 7 | A7 Integration check on `main` | 3 | **G5**, **Z4**, **Z5** merged |
 | 8 | A8 Report part + viva prep | 4 | — |
 
-**You also help:** your laptop for Zoha's whoami remote test (**Z4**, ~5 min); review and merge Zainab's PRs; run **Z7** together with Zoha.
+**You also help:** review and merge Zainab's PRs; run **Z7** together with Zoha.
 
 ### Zainab Tariq — Records and database
 
@@ -149,10 +151,10 @@ While waiting, Zainab reads PDF §3.2, 3.5 and 3.6, and drafts `routers/sites.py
 | 4 | G4 Sites CRUD + `/records` | 2 | Ali reviews and merges the PR |
 | 5 | G5 Admin routes + `/health` | 3 | Ali reviews and merges the PR |
 | 6 | G6 Status-code evidence | 3 | — |
-| 7 | G7 Database evidence | 3 | **A5** (real registered users); Zoha's or Ali's laptop for the 5432 test |
+| 7 | G7 Database evidence | 3 | **A5** (real registered users); own phone for the 5432 test |
 | 8 | G8 Report part + viva prep | 4 | — |
 
-**You also help:** your laptop for Zoha's socket tests 2 and 4 (**Z3**, ~10 min); Postgres setup help for Ali and Zoha; review and merge Zoha's PRs.
+**You also help:** Postgres setup help for Ali and Zoha; review and merge Zoha's PRs.
 
 ### Zoha Sohail — Sockets and network tests
 
@@ -160,8 +162,8 @@ While waiting, Zainab reads PDF §3.2, 3.5 and 3.6, and drafts `routers/sites.py
 |---|---|---|---|
 | 1 | Z1 Venv, DB, LAN IPs, firewall | 1 | — |
 | 2 | Z2 `server.py` + `client.py` | 1 | — |
-| 3 | Z3 Socket tests 1–4 | 1 | Zainab's laptop for ~10 min; Zainab reviews the PR |
-| 4 | Z4 `/whoami` | 2 | **A4**; Ali's laptop for ~5 min |
+| 3 | Z3 Socket tests 1–4 | 1 | Own phone (no teammate needed); Zainab reviews the PR |
+| 4 | Z4 `/whoami` | 2 | **A4**; own phone |
 | 5 | Z5 `smoke.sh` | 2 | **A1** (passes fully only after **A6**, **G4**, **G5** are merged) |
 | 6 | Z6 Evidence folders + README | 3 | **A4** |
 | 7 | Z7 Smoke test on `main` + evidence check | 3 | **A7** |
@@ -180,9 +182,8 @@ While waiting, Zainab reads PDF §3.2, 3.5 and 3.6, and drafts `routers/sites.py
 | A2 / A3 | Ali (A4), and through it Zainab and Zoha |
 | A4 Foundation merged | Ali (A5), Zainab (G3 → G4), Zoha (Z4, Z6) |
 | G1 Postgres help | Ali and Zoha, only if their own Postgres setup fails |
-| Z1 Network check | Zoha (Z2, Z3), and every two-laptop test: socket tests 2 and 4, whoami remote, 5432 refused |
-| Zainab's laptop not free | Zoha (Z3, socket tests 2 and 4) |
-| Ali's laptop not free | Zoha (Z4, whoami remote) |
+| Z1 Zoha's phone not set up | Zoha (Z3 socket tests 2 and 4, Z4 whoami remote) |
+| Zainab's phone not set up | Zainab (G7, 5432 refused) |
 | A5 Login | Ali (A6), Zainab (G7: needs real `$2b$` hashes) |
 | G4 Sites CRUD | Zainab (G5), then Ali (A7) and Zoha (Z7) |
 | G5 Admin + health | Zainab (G6, G7), Ali (A7) |
