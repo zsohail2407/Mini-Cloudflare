@@ -73,7 +73,6 @@ Sara runs a small online shop at `http://127.0.0.1:5001`. She registers on Mini 
 | Server laptop | The laptop running the program under test |
 | Partner device | A second device on the same Wi-Fi as the server laptop, used to connect "from outside". For us it is the member's own phone (Termux on Android, a-Shell on iPhone), because we work from three different homes |
 | Session | One work block of about 2 hours. The project has 4 sessions in one day. |
-| PR | Pull request on GitHub, from a personal branch to `main` |
 
 More terms are in the [Glossary](#16-glossary).
 
@@ -523,7 +522,7 @@ Priority: M = Must, S = Should. Test IDs refer to [Section 13](#13-testing-plan)
 | FR-EVID-02 | `scripts/smoke.sh` runs 14 API checks, prints PASS/FAIL per check, and exits non-zero if any fail. | S | Zoha | T-31 |
 | FR-EVID-03 | `README.md` explains prerequisites, DB setup, venv, `.env`, running the backend, seed, smoke test and sockets. | S | Zoha | T-34 |
 | FR-EVID-04 | The report includes setup, socket test table, whoami, DB link, status codes, JWT, encryption, Q1–Q5 and Git history. | M | All (Zoha assembles) | T-33 |
-| FR-GIT-01 | `main` has commits from all three members, and every change reaches `main` through a reviewed PR. | M | All | T-32 |
+| FR-GIT-01 | `main` has commits from all three members, and every change reaches `main` by its author merging their personal branch (nobody commits directly on `main`). | M | All | T-32 |
 
 ---
 
@@ -674,7 +673,7 @@ curl -v -b "token=<paste token>" $B/sites      # test with a hand-made token (Za
 | Pydantic | 2.x (comes with FastAPI) | Validation |
 | PyJWT, bcrypt, cryptography, python-dotenv, email-validator | latest | Security and config |
 | PostgreSQL | 16 or newer (18 works) | Database |
-| Git + GitHub | any recent | Code sharing, PRs |
+| Git + GitHub | any recent | Code sharing |
 | VS Code | any recent | Editor |
 | curl | any | API tests |
 | bash | Linux bash, or Git Bash / WSL on Windows | `smoke.sh` |
@@ -762,13 +761,12 @@ The master doc puts `/health` and `/whoami` together in `routers/system.py`. We 
 |---|---|
 | Branches | One long-lived personal branch each: `ali`, `zainab`, `zoha`. Nobody commits directly on `main`. |
 | Start of every session | `git switch main` → `git pull` → `git switch <your-branch>` → `git merge main` |
-| Pull requests | When a task works, push your branch and open a PR to `main`. Put the task ID in the PR title. |
-| Review ring | **Ali's PRs → Zoha reviews. Zoha's PRs → Zainab reviews. Zainab's PRs → Ali reviews.** The reviewer runs the code, approves, and merges. |
+| Merging into `main` | No pull requests: when a task works, merge `main` into your branch and test it, then `git switch main` → `git pull` → `git merge <your-branch>` → `git push`. Each member merges only their own work. |
 | One merge at a time | Say "merging" in the group chat before merging, and "merged" after. Everyone then merges `main` into their branch. |
 | Secrets | Never commit `.env`. Share nothing secret in the chat. Each member makes their own keys. |
 | Commits | Small and often, message starts with the task ID. The PDF checks that every member has commits. |
 
-Step-by-step commands for all of this (setup, daily loop, opening and reviewing a PR, fixing conflicts, a leaked secret) are in [GIT_GUIDE.md](../GIT_GUIDE.md).
+Step-by-step commands for all of this (setup, daily loop, merging into `main`, fixing conflicts, a leaked secret) are in [GIT_GUIDE.md](../GIT_GUIDE.md).
 
 ---
 
@@ -797,7 +795,7 @@ Step-by-step commands for all of this (setup, daily loop, opening and reviewing 
 | `.env` and python-dotenv | Keep secrets out of code | All | [python-dotenv on PyPI](https://pypi.org/project/python-dotenv/) |
 | curl | Command-line HTTP client | All | [Everything curl](https://everything.curl.dev/) |
 | bash scripting basics | Variables, functions, `if`, exit codes | Zoha | [GNU Bash manual](https://www.gnu.org/software/bash/manual/bash.html) |
-| Git branches and pull requests | Personal branches, PR, review, merge | All | [GitHub: About pull requests](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests), `GIT_GUIDE.md` |
+| Git branches and merging | Personal branches, merging a branch into `main` | All | [Pro Git: Basic branching and merging](https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging), `GIT_GUIDE.md` |
 | Wireshark (optional) | Shows the packets of a connection | Zoha | [Wireshark User's Guide](https://www.wireshark.org/docs/wsug_html_chunked/) |
 
 ---
@@ -826,7 +824,7 @@ All three agree on these before anyone writes code. After that, each person can 
 | I-06 | File ownership | §9.2, §9.3 |
 | I-07 | Test network (each member's home Wi-Fi), laptop and phone LAN IPs, who uses a phone as partner device | §5.3 |
 | I-08 | Evidence folder names and file naming | §9.4, NFR-NAME-04 |
-| I-09 | Branch names and the review ring | §9.5 |
+| I-09 | Branch names and how we merge into `main` | §9.5 |
 | I-10 | Test accounts: `user1@test.com`, `user2@test.com`, `admin1@test.com` (passwords shared only in person) | §7.8 |
 
 ### 11.1 Task list per member
@@ -837,12 +835,12 @@ Each task takes 20–90 minutes. "Est." is a rough guess. Progress ticks are kep
 
 | ID | Task | Session | Est. | Done when |
 |---|---|---|---|---|
-| A1 | Repo skeleton: `.gitignore` (first), folders with `.gitkeep`, `requirements.txt`, `backend/.env.example`, empty router stubs (`auth`, `sites`, `admin`, `health`, `whoami`), PR to `main` | 1 | 30 min | Teammates can pull `main` and see the folders |
+| A1 | Repo skeleton: `.gitignore` (first), folders with `.gitkeep`, `requirements.txt`, `backend/.env.example`, empty router stubs (`auth`, `sites`, `admin`, `health`, `whoami`), merged to `main` | 1 | 30 min | Teammates can pull `main` and see the folders |
 | A2 | Create own local DB (§7.1), own `.env`; write `config.py` (stop on missing secret), `db.py` (`get_db`, 3 s timeout), `models.py` (`User`, `Site`) | 1 | 45 min | Tables appear in psql with `\dt` |
 | A3 | `security.py` (the 6 helpers) and `deps.py` (`current_user` 401, `require_admin` 403) | 1 | 45 min | `create_token` and `encrypt_text` work from a Python shell |
-| A4 | `main.py` (JSON shape, 422→400, 404/500 handlers, include all routers under `/api/v1`) and `scripts/seed_admin.py`; PR to `main` | 2 | 45 min | `/docs` loads on `main`; seed run twice makes one admin |
+| A4 | `main.py` (JSON shape, 422→400, 404/500 handlers, include all routers under `/api/v1`) and `scripts/seed_admin.py`; merged to `main` | 2 | 45 min | `/docs` loads on `main`; seed run twice makes one admin |
 | A5 | `schemas_auth.py`; `POST /auth/register`, `/auth/login` (cookie), `/auth/logout` | 2 | 45 min | Register 201, login sets cookie, wrong password 401 |
-| A6 | `POST /auth/change-password`, `GET /auth/me`; full cookie-jar test; save `curl -v` cookie flags and decoded JWT to `06-jwt/`; PR | 2 | 45 min | T-12 to T-19 and T-29 pass |
+| A6 | `POST /auth/change-password`, `GET /auth/me`; full cookie-jar test; save `curl -v` cookie flags and decoded JWT to `06-jwt/`; merge to `main` | 2 | 45 min | T-12 to T-19 and T-29 pass |
 | A7 | Integration check on merged `main`: admin route 200/403/401 outputs, secrets check, `git shortlog -sn` | 3 | 45 min | T-26, T-30, T-32 pass; outputs saved |
 | A8 | Write `report/parts/ali.md` (backend setup, REST format, auth flow, JWT signed vs encrypted, cookie flags, known weaknesses); viva prep | 4 | 60 min | Part done; can explain 401 vs 403, cookie, JWT |
 
@@ -853,8 +851,8 @@ Each task takes 20–90 minutes. "Est." is a rough guess. Progress ticks are kep
 | G1 | Create the `minicf` DB user and database (§7.1), confirm `listen_addresses = 'localhost'`, help Ali and Zoha if their Postgres setup fails | 1 | 30 min | `psql -h 127.0.0.1 -U minicf minicf` opens |
 | G2 | `schemas_sites.py`: `SiteCreate`, `SiteUpdate`, `SiteOut` (masked secret) | 1 | 30 min | Bad slug / `ftp://` URL rejected in a Python shell |
 | G3 | Pull foundation, own `.env`, run the server; insert test users in psql and make tokens with `create_token` | 2 | 30 min | `curl -b "token=..." .../sites` reaches the sites route |
-| G4 | `routers/sites.py`: POST, GET list (+ `?all=true`), GET one, PATCH, DELETE, `/records` alias, Fernet encrypt/decrypt, 404 ownership rule; PR | 2 | 90 min | T-20 to T-25 and T-27 pass |
-| G5 | `routers/admin.py` (`/admin/users`, `/admin/sites`) and `routers/health.py`; PR | 3 | 45 min | `/health` shows `database: true`; admin route works with admin token |
+| G4 | `routers/sites.py`: POST, GET list (+ `?all=true`), GET one, PATCH, DELETE, `/records` alias, Fernet encrypt/decrypt, 404 ownership rule; merge to `main` | 2 | 90 min | T-20 to T-25 and T-27 pass |
+| G5 | `routers/admin.py` (`/admin/users`, `/admin/sites`) and `routers/health.py`; merge to `main` | 3 | 45 min | `/health` shows `database: true`; admin route works with admin token |
 | G6 | Status-code evidence: save one `curl -v` + backend log line for 200, 201, 400, 401, 403, 404 to `05-status-codes/` | 3 | 30 min | Six files saved |
 | G7 | Database evidence: encrypted row vs API, `$2b$` hashes, health true then false, `ss` for 5432, 5432 refused from own phone (§5.3) | 3 | 45 min | T-08–T-11, T-20, T-28 pass; files in `04-`, `07-`, `02-` |
 | G8 | Write `report/parts/zainab.md` (DB link, encryption, sites CRUD, status codes, Q5); viva prep | 4 | 60 min | Part done; can explain 404 ownership, masked secret, Q5 |
@@ -865,14 +863,14 @@ Each task takes 20–90 minutes. "Est." is a rough guess. Progress ticks are kep
 |---|---|---|---|---|
 | Z1 | Own venv and local DB (§7.1–7.2); laptop and phone LAN IPs on home Wi-Fi; laptop can `ping` own phone; open TCP 9000 and 8000 in the firewall | 1 | 30 min | Zoha's row in the §5.3 table filled; ping to the phone works |
 | Z2 | `sockets/server.py` and `sockets/client.py` (with `--msg`, `--hold`); quick test 1 on own laptop | 1 | 30 min | Test 1 prints `LOCAL` |
-| Z3 | Socket tests 1–4 with own phone as partner device (§5.3); `ss`/`netstat` capture with `--hold 30`; fill the real test table; PR | 1 | 60 min | T-01 to T-05 pass; screenshots in `01-` and `02-` |
-| Z4 | `routers/whoami.py` with the same LOCAL rule; test local from own laptop and remote from own phone; PR | 2 | 45 min | T-06, T-07 pass; outputs in `03-whoami/` |
-| Z5 | `scripts/smoke.sh`: 14 checks (see T-31), PASS/FAIL per line, random email, non-zero exit on failure; PR | 2 | 60 min | Script runs; the checks for routes already merged pass |
+| Z3 | Socket tests 1–4 with own phone as partner device (§5.3); `ss`/`netstat` capture with `--hold 30`; fill the real test table; merge to `main` | 1 | 60 min | T-01 to T-05 pass; screenshots in `01-` and `02-` |
+| Z4 | `routers/whoami.py` with the same LOCAL rule; test local from own laptop and remote from own phone; merge to `main` | 2 | 45 min | T-06, T-07 pass; outputs in `03-whoami/` |
+| Z5 | `scripts/smoke.sh`: 14 checks (see T-31), PASS/FAIL per line, random email, non-zero exit on failure; merge to `main` | 2 | 60 min | Script runs; the checks for routes already merged pass |
 | Z6 | Create `report/evidence/` with the 7 subfolders; write `README.md` and test it by following it in a fresh clone | 3 | 45 min | T-34 passes |
 | Z7 | Run `smoke.sh` on merged `main` (with Ali); save output; check the evidence table row by row and chase missing files | 3 | 30 min | T-31, T-33 pass |
 | Z8 | Write `report/parts/zoha.md` (socket tests, connections, whoami, Q1–Q4, Git history); join all three parts into `report/report.md`; run the final rehearsal | 4 | 75 min | Report complete; can explain all 4 tests and `0.0.0.0` |
 
-**Workload check:** Ali about 6 h, Zainab about 6 h, Zoha about 6 h 15 min. Everyone codes, tests, captures evidence, reviews PRs and writes a report part.
+**Workload check:** Ali about 6 h, Zainab about 6 h, Zoha about 6 h 15 min. Everyone codes, tests, captures evidence, merges their own work and writes a report part.
 
 ### 11.2 Task dependencies
 
@@ -895,11 +893,11 @@ Each task takes 20–90 minutes. "Est." is a rough guess. Progress ticks are kep
 | Z4 | A4, Z3 | Needs the running app and the tested LOCAL rule |
 | A6 | A5 | Builds on login |
 | G4 | G2, G3 | Needs schemas and test tokens |
-| G5 | G4 | Admin sites list reuses `SiteOut`; same PR flow |
+| G5 | G4 | Admin sites list reuses `SiteOut`; same merge flow |
 | Z6 | A4, Z5 | README needs the real run steps and the smoke script |
 | G6 | G5 | Needs every route that produces each code |
 | G7 | G5, A5 | Needs `/health`, and real users made by register (bcrypt hashes) |
-| A7 | A6, G5, Z4, Z5 | All feature PRs merged on `main` |
+| A7 | A6, G5, Z4, Z5 | All features merged on `main` |
 | Z7 | A7 | Smoke test must run on the complete `main` |
 | A8 | A7 | Report needs the final integration outputs |
 | G8 | G7 | Report needs the database evidence |
@@ -933,7 +931,7 @@ Example times for one day. Shift them to your real start time.
 | M2 Sockets proven | End of Session 1 (11:15) | Socket tests 1–4 pass; security helpers written |
 | M3 Foundation merged | Early Session 2 (12:00) | `main` runs, `/docs` loads, seed works |
 | **M4 HALFWAY** | **End of Session 2 (13:45)** | See §11.3 |
-| M5 Feature complete | Mid Session 3 (15:30) | All feature PRs merged on `main` |
+| M5 Feature complete | Mid Session 3 (15:30) | All features merged on `main` |
 | M6 Evidence complete | End of Session 3 (16:45) | `smoke.sh` passes on `main`; every evidence row has a file |
 | M7 Ready to submit | End of Session 4 (19:00) | Report joined, Q1–Q5 answered, demo rehearsed, every member can explain their part |
 
@@ -942,7 +940,7 @@ Example times for one day. Shift them to your real start time.
 | 1 | 09:00–11:15 | A1, A2, A3 | G1, G2 (then read PDF §3.2, 3.5, 3.6 and draft `sites.py`) | Z1, Z2, Z3 |
 | 2 | 11:30–13:45 | A4, A5, A6 | G3, G4 | Z4, Z5 |
 | — | 13:45–14:30 | Break | Break | Break |
-| 3 | 14:30–16:45 | A7, review Zainab's PRs | G5, G6, G7, review Zoha's PRs | Z6, Z7, review Ali's PRs |
+| 3 | 14:30–16:45 | A7 | G5, G6, G7 | Z6, Z7 |
 | 4 | 17:00–19:00 | A8 | G8 | Z8; all three rehearse in the last 30 min |
 
 ---
@@ -1004,7 +1002,7 @@ Fill the **Pass/Fail** column with ✅ or ❌ while testing. Save the output of 
 | R-05 | Postgres install or `listen_addresses` problems (especially Windows) | Medium | High | Install before the day; Zainab helps in G1 |
 | R-06 | A secret gets committed | Low | High | `.gitignore` is the first commit; check in A7; if it happens, make new keys |
 | R-07 | Merge conflicts | Low | Medium | One owner per file; report parts in separate files; one merge at a time |
-| R-08 | A PR waits for review | Medium | Medium | Review ring (§9.5); reviewer answers within 15 min |
+| R-08 | A broken change reaches `main` (there is no review step) | Medium | Medium | Merge `main` into your branch and test before merging; one merge at a time; run `smoke.sh` after merges (Z5) |
 | R-09 | Zoha or Zainab has no second device at home | Low | Medium | Borrow a family member's phone or laptop on the same Wi-Fi; else Tailscale (§5.3) |
 | R-10 | TA does not accept Mini Cloudflare or a 3-person group | Low | High | Ask early (OD-01, OD-02); sites already act as form records |
 | R-11 | A member cannot explain their part in the viva | Medium | High | Everyone writes their own report part; rehearsal in Session 4 |
@@ -1028,7 +1026,7 @@ Fill the **Pass/Fail** column with ✅ or ❌ while testing. Save the output of 
 | OD-02 | Is Mini Cloudflare approved, with sites as the "form records"? | TA | Yes, proceed |
 | OD-03 | What is the exact deadline (date and time)? | Course / TA | End of the planned day |
 | OD-04 | Report format: Markdown → PDF, or Word? | All three | `report/report.md`, exported to PDF |
-| OD-05 | ~~Update `GIT_GUIDE.md` to match this plan~~ **Done** (2026-12-09): personal branches, PR + review ring, task IDs, file ownership | All three | — |
+| OD-05 | ~~Update `GIT_GUIDE.md` to match this plan~~ **Done** (2026-12-09): personal branches, each member merges their own branch into `main` (no pull requests), task IDs, file ownership | All three | — |
 | OD-06 | ~~Which network for the tests (home Wi-Fi, university Wi-Fi, phone hotspot)?~~ **Decided** (2026-12-09): we work from three homes, so each member's home Wi-Fi with their own phone as the partner device; all laptops on Linux (§5.3) | All three, in kickoff | — |
 | OD-09 | Does the TA accept a phone (or Tailscale `100.x` IPs) as the partner machine for tests 2, 4, whoami remote and 5432 refused? | TA | Yes: a phone on the same Wi-Fi behaves exactly like a partner laptop |
 | OD-07 | Format of the viva / demo (live, recorded, per member)? | TA | Live, each member explains their own part |
@@ -1064,7 +1062,6 @@ Fill the **Pass/Fail** column with ✅ or ❌ while testing. Save the output of 
 | Origin | The real website behind Mini Cloudflare (its URL is stored encrypted) |
 | ORM | Object-Relational Mapper: work with Python classes instead of writing SQL text |
 | Port | Number that picks one program on a machine (8000 API, 5432 DB, 9000 sockets) |
-| PR (pull request) | A request to merge your branch into `main`, reviewed by a teammate |
 | Pydantic | Library that checks request data against a class |
 | REST | Style of API where URLs are resources and HTTP methods are actions |
 | SameSite=Strict | Cookie flag: the browser sends the cookie only to the same site |

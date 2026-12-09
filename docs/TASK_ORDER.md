@@ -14,15 +14,15 @@ Full task details (what, estimate, "done when") are in [SRS §11.1 Task list per
 
 ## How to read this file
 
-Go through the steps from top to bottom. Tasks in the same step can be done at the same time by different people. A task may start only when everything in its "Waits for" column is done. "Nothing" means it can start right away. When you finish a task, put ✅ in its **Status** cell, commit, and include the change in your next PR. Update only your own rows, so the file does not conflict.
+Go through the steps from top to bottom. Tasks in the same step can be done at the same time by different people. A task may start only when everything in its "Waits for" column is done. "Nothing" means it can start right away. When you finish a task, put ✅ in its **Status** cell, commit, and merge it to `main` with the task. Update only your own rows, so the file does not conflict.
 
 **Legend:** ✅ = done · 🔄 = must be redone or re-tested · empty = not done yet
 
 **Before the day (everyone):** install Python 3.12+, Git, VS Code, PostgreSQL 16+ and curl (plus Git Bash on Windows), get repo access (Zoha adds Ali and Zainab as collaborators), and create your personal branch (`ali`, `zainab` or `zoha`). **Zoha and Zainab:** also set up your phone as the partner device (Termux or a-Shell, `client.py` copied, laptop can `ping` it): [SRS §5.3](SRS.md#53-network-setup-and-ip-record). Steps: [GIT_GUIDE.md](../GIT_GUIDE.md) → One-time setup.
 
-**Git in one line:** work on your own branch → PR to `main` → the next person in the review ring reviews and merges (**Ali's PRs → Zoha, Zoha's PRs → Zainab, Zainab's PRs → Ali**) → everyone merges `main` into their branch. Never commit `.env`. All project files are text (no Packet Tracer `.pkt` files), so each file has one owner. Ali owns `main.py`, the one file where all parts are combined.
+**Git in one line:** work on your own branch → when a task works, merge `main` into your branch and test → merge your branch into `main` and push (say "merging" / "merged" in the chat, one person at a time) → everyone merges `main` into their branch. Steps: [GIT_GUIDE.md](../GIT_GUIDE.md). Never commit `.env`. All project files are text (no Packet Tracer `.pkt` files), so each file has one owner. Ali owns `main.py`, the one file where all parts are combined.
 
-**We work from three homes.** Code, reviews and merges go through GitHub. Do the kickoff, the halfway check, Z7 and the rehearsal together on a call (Meet or Discord, with screen sharing). Two-device tests use your **own phone** on your home Wi-Fi as the partner device, so nobody waits for a teammate's laptop.
+**We work from three homes.** Code is shared through GitHub. Do the kickoff, the halfway check, Z7 and the rehearsal together on a call (Meet or Discord, with screen sharing). Two-device tests use your **own phone** on your home Wi-Fi as the partner device, so nobody waits for a teammate's laptop.
 
 ---
 
@@ -35,7 +35,7 @@ This step unblocks everyone.
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
 | Kickoff | All | 15 min: agree interfaces I-01 to I-10 ([SRS §11](SRS.md#11-team-roles--work-split)); on a call; confirm Zoha's and Zainab's phones are ready as partner devices (SRS §5.3) | Nothing | ✅ |
-| A1 | Ali | Repo skeleton: `.gitignore` first, folders, `requirements.txt`, `.env.example`, router stubs; PR (Zoha merges at once) | Nothing | ✅ |
+| A1 | Ali | Repo skeleton: `.gitignore` first, folders, `requirements.txt`, `.env.example`, router stubs; merge to `main` at once | Nothing | ✅ |
 | G1 | Zainab | Create `minicf` DB user + database, confirm `127.0.0.1` only; help others with Postgres | Nothing | |
 | Z1 | Zoha | Own venv + DB; laptop and phone IPs in SRS §5.3; laptop pings own phone; open TCP 9000 and 8000 in the firewall | Nothing | |
 
@@ -52,7 +52,7 @@ This step unblocks everyone.
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
 | A3 | Ali | `security.py` (6 helpers) + `deps.py` (401 / 403) | A2 | ✅ |
-| Z3 | Zoha | Socket tests 1–4 with own phone as partner, `ss`/`netstat` capture, real test table; PR | Z2 | |
+| Z3 | Zoha | Socket tests 1–4 with own phone as partner, `ss`/`netstat` capture, real test table; merge to `main` | Z2 | |
 
 While waiting, Zainab reads PDF §3.2, 3.5 and 3.6, and drafts `routers/sites.py` against the agreed function names (I-03).
 
@@ -60,8 +60,8 @@ While waiting, Zainab reads PDF §3.2, 3.5 and 3.6, and drafts `routers/sites.py
 
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
-| A4 | Ali | `main.py` (JSON shape, 422→400, error handlers, all routers) + `seed_admin.py`; PR. Tell the group: "foundation is in" | A3 | |
-| Z5 | Zoha | `scripts/smoke.sh` (14 checks, PASS/FAIL, exit code); PR | A1 | |
+| A4 | Ali | `main.py` (JSON shape, 422→400, error handlers, all routers) + `seed_admin.py`; merge to `main`. Tell the group: "foundation is in" | A3 | |
+| Z5 | Zoha | `scripts/smoke.sh` (14 checks, PASS/FAIL, exit code); merge to `main` | A1 | |
 
 ### Step 5 — Features (Session 2)
 
@@ -69,14 +69,14 @@ While waiting, Zainab reads PDF §3.2, 3.5 and 3.6, and drafts `routers/sites.py
 |---|---|---|---|---|
 | A5 | Ali | Register, login (cookie), logout | A4 | |
 | G3 | Zainab | Pull foundation, own `.env`, run server, test users + hand-made tokens | A4, G1 | |
-| Z4 | Zoha | `routers/whoami.py`; local test + remote test from own phone; PR | A4, Z3 | |
+| Z4 | Zoha | `routers/whoami.py`; local test + remote test from own phone; merge to `main` | A4, Z3 | |
 
 ### Step 6 — More features (Session 2)
 
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
-| A6 | Ali | Change password, `/auth/me`, cookie-flag + decoded-JWT evidence; PR | A5 | |
-| G4 | Zainab | Sites CRUD + `/records`, Fernet, 404 ownership rule; PR | G2, G3 | |
+| A6 | Ali | Change password, `/auth/me`, cookie-flag + decoded-JWT evidence; merge to `main` | A5 | |
+| G4 | Zainab | Sites CRUD + `/records`, Fernet, 404 ownership rule; merge to `main` | G2, G3 | |
 
 > ### ⏸ **HALFWAY MARK — end of Session 2**
 > All of these must be true. Check them together before the break:
@@ -93,7 +93,7 @@ While waiting, Zainab reads PDF §3.2, 3.5 and 3.6, and drafts `routers/sites.py
 
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
-| G5 | Zainab | `routers/admin.py` + `routers/health.py`; PR | G4 | |
+| G5 | Zainab | `routers/admin.py` + `routers/health.py`; merge to `main` | G4 | |
 | Z6 | Zoha | `report/evidence/` with 7 subfolders; `README.md`, tested in a fresh clone | A4, Z5 | |
 
 ### Step 8 — Integrate & collect evidence (Session 3)
@@ -132,16 +132,16 @@ While waiting, Zainab reads PDF §3.2, 3.5 and 3.6, and drafts `routers/sites.py
 
 | # | Task | Session | Needs from a teammate |
 |---|---|---|---|
-| 1 | A1 Repo skeleton | 1 | Kickoff agreement; Zoha merges the PR quickly |
+| 1 | A1 Repo skeleton | 1 | Kickoff agreement; merge to `main` quickly |
 | 2 | A2 Config, DB, models | 1 | — |
 | 3 | A3 Security helpers + deps | 1 | — |
-| 4 | A4 `main.py` + seed script | 2 | Zoha reviews and merges the PR |
+| 4 | A4 `main.py` + seed script | 2 | Merge to `main` quickly: Zainab and Zoha wait for it |
 | 5 | A5 Register, login, logout | 2 | — |
 | 6 | A6 Change password, `/me`, JWT evidence | 2 | — |
 | 7 | A7 Integration check on `main` | 3 | **G5**, **Z4**, **Z5** merged |
 | 8 | A8 Report part + viva prep | 4 | — |
 
-**You also help:** review and merge Zainab's PRs; run **Z7** together with Zoha.
+**You also help:** run **Z7** together with Zoha.
 
 ### Zainab Tariq — Records and database
 
@@ -150,13 +150,13 @@ While waiting, Zainab reads PDF §3.2, 3.5 and 3.6, and drafts `routers/sites.py
 | 1 | G1 DB user + database | 1 | — |
 | 2 | G2 Site schemas | 1 | **A1** |
 | 3 | G3 Run foundation, test users + tokens | 2 | **A4** |
-| 4 | G4 Sites CRUD + `/records` | 2 | Ali reviews and merges the PR |
-| 5 | G5 Admin routes + `/health` | 3 | Ali reviews and merges the PR |
+| 4 | G4 Sites CRUD + `/records` | 2 | — |
+| 5 | G5 Admin routes + `/health` | 3 | — |
 | 6 | G6 Status-code evidence | 3 | — |
 | 7 | G7 Database evidence | 3 | **A5** (real registered users); own phone for the 5432 test |
 | 8 | G8 Report part + viva prep | 4 | — |
 
-**You also help:** Postgres setup help for Ali and Zoha; review and merge Zoha's PRs.
+**You also help:** Postgres setup help for Ali and Zoha.
 
 ### Zoha Sohail — Sockets and network tests
 
@@ -164,14 +164,14 @@ While waiting, Zainab reads PDF §3.2, 3.5 and 3.6, and drafts `routers/sites.py
 |---|---|---|---|
 | 1 | Z1 Venv, DB, LAN IPs, firewall | 1 | — |
 | 2 | Z2 `server.py` + `client.py` | 1 | — |
-| 3 | Z3 Socket tests 1–4 | 1 | Own phone (no teammate needed); Zainab reviews the PR |
+| 3 | Z3 Socket tests 1–4 | 1 | Own phone (no teammate needed) |
 | 4 | Z4 `/whoami` | 2 | **A4**; own phone |
 | 5 | Z5 `smoke.sh` | 2 | **A1** (passes fully only after **A6**, **G4**, **G5** are merged) |
 | 6 | Z6 Evidence folders + README | 3 | **A4** |
 | 7 | Z7 Smoke test on `main` + evidence check | 3 | **A7** |
 | 8 | Z8 Report part, join report, rehearsal | 4 | **A8**, **G8** (for the join) |
 
-**You also help:** review and merge Ali's PRs (be quick with **A1** and **A4**, they unblock everyone); file teammates' evidence in `report/evidence/`; help whoever is behind at the halfway mark.
+**You also help:** file teammates' evidence in `report/evidence/`; help whoever is behind at the halfway mark.
 
 ---
 
@@ -192,7 +192,7 @@ While waiting, Zainab reads PDF §3.2, 3.5 and 3.6, and drafts `routers/sites.py
 | Z4 / Z5 | Ali (A7) |
 | A7 Integration check | Zoha (Z7), Ali (A8) |
 | A8 / G8 Report parts | Zoha (the join in Z8) and the final rehearsal |
-| Any PR waiting for review | The PR's author, because their next task needs it on `main`. Reviewers answer within 15 minutes. |
+| A finished task not merged to `main` | Everyone whose task needs it. Merge as soon as it works, then say "merged" in the chat. |
 
 **Critical chain:** `A1 → A2 → A3 → A4 → G3 → G4 → G5 → A7 → Z7 → Z8`
 
