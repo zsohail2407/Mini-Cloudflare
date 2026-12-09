@@ -51,7 +51,7 @@ This step unblocks everyone.
 
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
-| A3 | Ali | `security.py` (6 helpers) + `deps.py` (401 / 403) | A2 | |
+| A3 | Ali | `security.py` (6 helpers) + `deps.py` (401 / 403) | A2 | ✅ |
 | Z3 | Zoha | Socket tests 1–4 with own phone as partner, `ss`/`netstat` capture, real test table; PR | Z2 | |
 
 While waiting, Zainab reads PDF §3.2, 3.5 and 3.6, and drafts `routers/sites.py` against the agreed function names (I-03).
