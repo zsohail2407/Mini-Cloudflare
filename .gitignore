@@ -1,0 +1,20 @@
+# Secrets: never commit (FR-SEC-02, NFR-SEC-01). Only .env.example is committed.
+.env
+*.env
+!.env.example
+
+# curl cookie jars hold a live JWT (SRS §7.8)
+jar.txt
+*.jar.txt
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
