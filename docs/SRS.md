@@ -546,7 +546,7 @@ If `listen_addresses` is `'*'`, set it to `'localhost'` in `postgresql.conf` and
 ### 7.2 Python environment
 
 ```bash
-cd backend
+cd mini-cloudflare/backend
 python -m venv venv
 source venv/bin/activate          # Windows: venv\Scripts\activate
 pip install -r requirements.txt
@@ -581,7 +581,7 @@ In your own `.env`, set `ADMIN_EMAIL=admin1@test.com` so the seeded admin is the
 ### 7.4 Running the backend
 
 ```bash
-cd backend
+cd mini-cloudflare/backend
 uvicorn app.main:app --host 0.0.0.0 --port 8000     # then open http://127.0.0.1:8000/docs
 python ../scripts/seed_admin.py                      # creates the admin once (script adds backend/ to sys.path)
 ```
@@ -606,6 +606,7 @@ Do **not** use `socket.gethostbyname()` for the server IP. On Ubuntu it returns 
 ### 7.6 Socket programs
 
 ```bash
+cd mini-cloudflare
 python sockets/server.py 127.0.0.1           # tests 1 and 2
 python sockets/server.py 0.0.0.0             # tests 3 and 4
 python sockets/client.py <ip> --msg hi       # connect and print the reply
@@ -684,48 +685,55 @@ curl -v -b "token=<paste token>" $B/sites      # test with a hand-made token (Za
 ### 9.2 Folder and file structure
 
 ```
-Mini-Cloudflare/
-├── .gitignore                  # Ali  (.env, venv/, __pycache__/, *.pyc, .vscode/, .idea/)
-├── README.md                   # Zoha
-├── GIT_GUIDE.md                # All
-├── docs/
-│   ├── SRS.md                  # All
-│   └── TASK_ORDER.md           # All (each ticks their own tasks)
-├── backend/
-│   ├── requirements.txt        # Ali
-│   ├── .env.example            # Ali
-│   ├── .env                    # each member's own, NEVER committed
-│   └── app/
-│       ├── __init__.py         # Ali
-│       ├── main.py             # Ali  (app, error handlers, includes all routers)
-│       ├── config.py           # Ali  (reads .env)
-│       ├── db.py               # Ali  (engine, SessionLocal, Base, get_db)
-│       ├── models.py           # Ali  (User, Site)
-│       ├── security.py         # Ali  (bcrypt, JWT, Fernet helpers)
-│       ├── deps.py             # Ali  (current_user, require_admin)
-│       ├── schemas_auth.py     # Ali
-│       ├── schemas_sites.py    # Zainab
-│       └── routers/
-│           ├── __init__.py     # Ali
-│           ├── auth.py         # Ali
-│           ├── sites.py        # Zainab
-│           ├── admin.py        # Zainab
-│           ├── health.py       # Zainab
-│           └── whoami.py       # Zoha
-├── sockets/
-│   ├── server.py               # Zoha
-│   └── client.py               # Zoha
-├── scripts/
-│   ├── seed_admin.py           # Ali
-│   └── smoke.sh                # Zoha
-└── report/
-    ├── parts/
-    │   ├── ali.md             # Ali
-    │   ├── zainab.md           # Zainab
-    │   └── zoha.md              # Zoha
-    ├── report.md               # Zoha (joins the three parts)
-    └── evidence/               # Zoha creates; everyone adds their own files
+Mini-Cloudflare/                    # the Git repo
+├── .gitignore                      # Ali  (.env, jar.txt, venv/, __pycache__/, *.pyc, .vscode/, .idea/)
+├── GIT_GUIDE.md                    # All  (team only, not submitted)
+├── Project_Phase1.pdf              # the assignment (not submitted)
+├── docs/                           # planning, team only (not submitted)
+│   ├── SRS.md                      # All
+│   └── TASK_ORDER.md               # All (each ticks their own tasks)
+└── mini-cloudflare/                # ← EVERYTHING WE SUBMIT lives here
+    ├── README.md                   # Zoha
+    ├── backend/
+    │   ├── requirements.txt        # Ali
+    │   ├── .env.example            # Ali
+    │   ├── .env                    # each member's own, NEVER committed
+    │   ├── venv/                   # each member's own, NEVER committed
+    │   └── app/
+    │       ├── __init__.py         # Ali
+    │       ├── main.py             # Ali  (app, error handlers, includes all routers)
+    │       ├── config.py           # Ali  (reads .env)
+    │       ├── db.py               # Ali  (engine, SessionLocal, Base, get_db)
+    │       ├── models.py           # Ali  (User, Site)
+    │       ├── security.py         # Ali  (bcrypt, JWT, Fernet helpers)
+    │       ├── deps.py             # Ali  (current_user, require_admin)
+    │       ├── schemas_auth.py     # Ali
+    │       ├── schemas_sites.py    # Zainab
+    │       └── routers/
+    │           ├── __init__.py     # Ali
+    │           ├── auth.py         # Ali
+    │           ├── sites.py        # Zainab
+    │           ├── admin.py        # Zainab
+    │           ├── health.py       # Zainab
+    │           └── whoami.py       # Zoha
+    ├── sockets/
+    │   ├── server.py               # Zoha
+    │   └── client.py               # Zoha
+    ├── scripts/
+    │   ├── seed_admin.py           # Ali
+    │   └── smoke.sh                # Zoha
+    └── report/
+        ├── parts/
+        │   ├── ali.md              # Ali
+        │   ├── zainab.md           # Zainab
+        │   └── zoha.md             # Zoha
+        ├── report.md               # Zoha (joins the three parts)
+        └── evidence/               # Zoha creates; everyone adds their own files
 ```
+
+**Path rule:** every code and report path in this SRS and in TASK_ORDER (`backend/…`, `sockets/…`, `scripts/…`, `report/…`, `README.md`) is inside **`mini-cloudflare/`**. So `sockets/server.py` means `mini-cloudflare/sockets/server.py`. Run commands from `mini-cloudflare/` unless a command says `cd backend`.
+
+**Submitting:** zip the `mini-cloudflare/` folder from an up-to-date `main` (after Z8). It never contains secrets or the venv, because `.env` and `venv/` are git-ignored, but check before zipping with `git status --ignored mini-cloudflare`, or make a clean copy with `git archive main mini-cloudflare | tar -x -C <somewhere>`.
 
 The master doc puts `/health` and `/whoami` together in `routers/system.py`. We split them into `health.py` and `whoami.py` so each file has one owner. Ali creates **empty stub files** for every router in A1 and includes them in `main.py` in A4, so nobody else ever edits `main.py`.
 
@@ -975,7 +983,7 @@ Fill the **Pass/Fail** column with ✅ or ❌ while testing. Save the output of 
 | T-28 | Password hashes | psql `SELECT id, email, password_hash FROM users;` | Hashes start with `$2b$` | Zainab | FR-SEC-04 | |
 | T-29 | JWT contents | Decode the token from the cookie (jwt.io or Python) | Header `HS256`; claims `sub`, `role`, `iat`, `exp`; `exp − iat` = 1800 s | Ali | FR-AUTH-04 | |
 | T-30 | Secrets and seed | `git ls-files \| grep "\.env$"`; `git grep -n "JWT_SECRET=\|FERNET_KEY="`; run seed twice | Nothing; only empty values in `.env.example`; one admin | Ali | FR-SEC-01, 02, FR-ROLE-03 | |
-| T-31 | Smoke test | On merged `main`: `bash scripts/smoke.sh` (health 200; register 201; bad email 400; me no cookie 401; login 200; me 200; POST site 201; GET sites 200; GET site 200; GET 999999 404; admin as user 403; admin no cookie 401; logout 200; me after logout 401) | 14 × PASS, exit code 0 | Zoha | FR-EVID-02 | |
+| T-31 | Smoke test | On merged `main`, from `mini-cloudflare/`: `bash scripts/smoke.sh` (health 200; register 201; bad email 400; me no cookie 401; login 200; me 200; POST site 201; GET sites 200; GET site 200; GET 999999 404; admin as user 403; admin no cookie 401; logout 200; me after logout 401) | 14 × PASS, exit code 0 | Zoha | FR-EVID-02 | |
 | T-32 | Commits from all | `git shortlog -sn` on `main` | Three names | Ali | FR-GIT-01 | |
 | T-33 | Evidence complete | Walk the 7 evidence folders against §9.4 | Every row has a file; report has a caption for each | Zoha | FR-EVID-01, 04 | |
 | T-34 | README works | Fresh clone in a new folder; follow README only | Backend starts, `/docs` loads, sockets run | Zoha | FR-EVID-03 | |
