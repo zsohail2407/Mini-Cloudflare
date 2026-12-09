@@ -1,0 +1,9 @@
+﻿# T-10: backend to Postgres, port 5432 (both ends 127.0.0.1)
+# Captured: 2026-12-09 15:39:27
+
+> netstat -ano | findstr :5432
+
+  TCP    127.0.0.1:5432         0.0.0.0:0              LISTENING       4944
+  TCP    127.0.0.1:5432         127.0.0.1:51096        ESTABLISHED     4944
+  TCP    127.0.0.1:51096        127.0.0.1:5432         ESTABLISHED     9548
+  TCP    [::1]:5432             [::]:0                 LISTENING       4944
