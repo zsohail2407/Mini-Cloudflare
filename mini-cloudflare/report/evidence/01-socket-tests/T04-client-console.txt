@@ -1,0 +1,4 @@
+=== T-04 client console (Termux on phone 192.168.100.229) ===
+$ python client.py 192.168.100.230
+CONNECTED 192.168.100.229:49312 -> 192.168.100.230:9000
+REPLY: REMOTE (server saw you as 192.168.100.229:49312)

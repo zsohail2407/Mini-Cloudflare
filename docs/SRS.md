@@ -220,7 +220,7 @@ Fill this table on the day (interface I-07) and copy the real values into the re
 
 | Member | Laptop OS | Network | Laptop LAN IP | Partner device | Partner IP | Two-device tests |
 |---|---|---|---|---|---|---|
-| Zoha | Linux | Zoha's home Wi-Fi | | Own phone | | Socket tests 2 and 4 (T-02, T-04), `/whoami` remote (T-07) |
+| Zoha | Windows 11 | Zoha's home Wi-Fi | 192.168.100.230 | Own phone (Android, Termux) | 192.168.100.229 | Socket tests 2 and 4 (T-02, T-04), `/whoami` remote (T-07) |
 | Zainab | Linux | Zainab's home Wi-Fi | | Own phone | | 5432 refused (T-11) |
 | Ali | Linux | Ali's home Wi-Fi | | — | — | None (all of Ali's tests run on one laptop) |
 

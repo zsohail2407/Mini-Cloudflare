@@ -1,0 +1,18 @@
+Smoke test against http://127.0.0.1:8000/api/v1
+----------------------------------------------------------------
+PASS   1  GET /health                                    (got 200)
+PASS   2  register new user                              (got 201)
+PASS   3  register bad email -> 400 (not 422)            (got 400)
+PASS   4  /auth/me without cookie                        (got 401)
+PASS   5  login (sets cookie)                            (got 200)
+PASS   6  /auth/me with cookie                           (got 200)
+PASS   7  POST /sites                                    (got 201)
+PASS   8  GET /sites (own list)                          (got 200)
+PASS   9  GET /sites/{id}                                (got 200)
+PASS  10  GET /sites/999999 -> 404                       (got 404)
+PASS  11  /admin/users as normal user                    (got 403)
+PASS  12  /admin/users without cookie                    (got 401)
+PASS  13  logout                                         (got 200)
+PASS  14  /auth/me after logout                          (got 401)
+----------------------------------------------------------------
+Result: 14 passed, 0 failed (of 14)
