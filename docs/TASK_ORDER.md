@@ -94,7 +94,7 @@ While waiting, Zainab reads PDF §3.2, 3.5 and 3.6, and drafts `routers/sites.py
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
 | G5 | Zainab | `routers/admin.py` + `routers/health.py`; merge to `main` | G4 |✅|
-| Z6 | Zoha | `report/evidence/` with 7 subfolders; `README.md`, tested in a fresh clone | A4, Z5 | |
+| Z6 | Zoha | `report/evidence/` with 7 subfolders; `README.md`, tested in a fresh clone | A4, Z5 | ✅ |
 
 ### Step 8 — Integrate & collect evidence (Session 3)
 
