@@ -1,0 +1,42 @@
+﻿# 200 OK: user1 lists own sites
+# Captured: 2026-12-09 13:55:47
+> curl.exe -v -b C:\Users\user\AppData\Local\Temp\g6\user1.txt http://127.0.0.1:8000/api/v1/sites
+
+*   Trying 127.0.0.1:8000...
+* Established connection to 127.0.0.1 (127.0.0.1 port 8000) from 127.0.0.1 port 50973 
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+System.Management.Automation.RemoteException
+  0      0   0      0   0      0      0      0                              0* using HTTP/1.x
+> GET /api/v1/sites HTTP/1.1
+System.Management.Automation.RemoteException
+> Host: 127.0.0.1:8000
+System.Management.Automation.RemoteException
+> User-Agent: curl/8.23.0
+System.Management.Automation.RemoteException
+> Accept: */*
+System.Management.Automation.RemoteException
+> Cookie: token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwicm9sZSI6InVzZXIiLCJpYXQiOjE3OTY4MDY1NDYsImV4cCI6MTc5NjgwODM0Nn0.e2VyeCuQ7hge_QmURS-EwUycuVSAkPCl5DUXS9mwJSU
+System.Management.Automation.RemoteException
+> 
+System.Management.Automation.RemoteException
+* Request completely sent off
+< HTTP/1.1 200 OK
+System.Management.Automation.RemoteException
+< date: Wed, 09 Dec 2026 08:55:46 GMT
+System.Management.Automation.RemoteException
+< server: uvicorn
+System.Management.Automation.RemoteException
+< content-length: 258
+System.Management.Automation.RemoteException
+< content-type: application/json
+System.Management.Automation.RemoteException
+< 
+System.Management.Automation.RemoteException
+{ [258 bytes data]
+System.Management.Automation.RemoteException
+100    258 100    258   0      0   1180      0                              0
+100    258 100    258   0      0   1179      0                              0
+100    258 100    258   0      0   1179      0                              0
+* Connection #0 to host 127.0.0.1:8000 left intact
+{"ok":true,"data":[{"id":2,"name":"Book Nook","slug":"booknook","origin_url":"http://127.0.0.1:5001","origin_secret":"****1234","cache_enabled":true,"cache_ttl_s":60,"rate_limit_per_min":60,"status":"active","created_at":"2026-12-09T11:49:13.322047+05:00"}]}
