@@ -1,0 +1,15 @@
+﻿# T-20: sites in the database (ciphertext) vs the same sites from the API (decrypted URL, masked secret)
+# Captured: 2026-12-09 15:39:27
+
+## 1. Database: psql SELECT id, owner_id, slug, origin_url_enc, origin_secret_enc FROM sites
+
+ id | owner_id |     slug      |                                                      origin_url_enc                                                      |                                                    origin_secret_enc                                                     
+----+----------+---------------+--------------------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------
+  2 |        2 | booknook      | gAAAAABrGPnpJMmNCHrZMmnspEztA29pwhoa92mqtc6oRn-9yC9_RmfGhjBgi2oGtxfg6m76OS_Qv9ux6D3J6ecmgb_DZrFI_afrwxC0LI9mWPNJmVbWmKc= | gAAAAABrGPnptk08YS68P74ThRiNyGl2RkNZhAN6SfgvJdfCHD3BJFnk5hAIJesrVMcMWrfti9nlPfjnlllkp9xc05pfVksyN12Xa7fhNqZJi9kWomVszLQ=
+  3 |        2 | g6-demo-74475 | gAAAAABrGReTrXOYoCTxiB9PHWFmsgJFfYyF-TqU0Q1CqAKhuYU-8wLHVoIEUAuZXq51DAfIGrciR7D0KwbzaREBAlS7X_g9SSe4cX0GpmNqbe0tQKbtBFQ= | gAAAAABrGReT-4ORNL2GIgqhYJjcm7Ey9zhz-odd2mQVPlqIlJDSC5ZfQu4QZKLEQXNfGEvLD7I5MF-Zb6G_fvz7lq9zcLCBImLZ4T7t4CuONq1BlGuB0I0=
+(2 rows)
+
+
+## 2. API: curl -s -b <cookie> http://127.0.0.1:8000/api/v1/sites
+
+{"ok":true,"data":[{"id":2,"name":"Book Nook","slug":"booknook","origin_url":"http://127.0.0.1:5001","origin_secret":"****1234","cache_enabled":true,"cache_ttl_s":60,"rate_limit_per_min":60,"status":"active","created_at":"2026-12-09T11:49:13.322047+05:00"},{"id":3,"name":"G6 Demo","slug":"g6-demo-74475","origin_url":"https://example.com","origin_secret":"****9876","cache_enabled":true,"cache_ttl_s":60,"rate_limit_per_min":60,"status":"active","created_at":"2026-12-09T13:55:47.563184+05:00"}]}
