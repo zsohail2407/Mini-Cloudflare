@@ -32,7 +32,7 @@ Fill in `.env` (instructions are inside the file). Don't commit it.
 ## 3. Run the backend
 ```bash
 uvicorn app.main:app --host 0.0.0.0 --port 8000
-python ../scripts/seed_admin.py# creates the admin once
+python ../scripts/seed_admin.py   # creates the admin once
 ```
 
 Open http://127.0.0.1:8000/docs

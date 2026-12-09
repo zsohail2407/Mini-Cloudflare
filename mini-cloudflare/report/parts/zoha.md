@@ -144,8 +144,8 @@ Binding to 127.0.0.1 means the server only listens on loopback, which only the s
 
 We used one GitHub repo, and each of us had our own branch: ali, zainab and zoha. Nobody worked directly on main. When a task was working, we merged main into our own branch, tested it, then merged our branch into main and pushed, one person at a time. Each file had one owner, so we almost never had conflicts. Every commit message starts with the task ID, for example "Z3: socket tests 1-4 and netstat evidence".
 
-git shortlog -sn main shows commits from all three of us:
+At the time of writing, git shortlog -sn main shows commits from all three of us:
 
 - Ali Zafar Awan: 21
-- zsohail2407 (Zoha): 13
+- zsohail2407 (Zoha): 15
 - Zainab Tariq: 12
