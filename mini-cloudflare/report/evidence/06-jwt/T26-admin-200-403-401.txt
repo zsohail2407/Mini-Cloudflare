@@ -1,0 +1,41 @@
+# T-26 GET /admin/users as admin, as normal user, with no cookie (FR-ADMIN-01, FR-ROLE-02) - 2026-12-09T16:57:51+05:00
+# Cookies from POST /auth/login (admin made by seed_admin.py; a7user@test.com made by /auth/register).
+
+## 1) As admin -> 200, no password hashes
+$ curl -i -b admin.jar http://127.0.0.1:8000/api/v1/admin/users
+HTTP/1.1 200 OK
+date: Wed, 09 Dec 2026 11:57:51 GMT
+server: uvicorn
+content-length: 311
+content-type: application/json
+
+{"ok":true,"data":[{"id":4,"email":"admin1@test.com","role":"admin","created_at":"2026-12-09T10:15:24.205039+05:00"},{"id":7,"email":"user1@test.com","role":"user","created_at":"2026-12-09T10:29:01.427335+05:00"},{"id":8,"email":"a7user@test.com","role":"user","created_at":"2026-12-09T16:57:51.066055+05:00"}]}
+
+## 2) As normal user -> 403
+$ curl -i -b user.jar http://127.0.0.1:8000/api/v1/admin/users
+HTTP/1.1 403 Forbidden
+date: Wed, 09 Dec 2026 11:57:51 GMT
+server: uvicorn
+content-length: 56
+content-type: application/json
+
+{"ok":false,"error":{"code":403,"message":"Admin only"}}
+
+## 3) No cookie -> 401
+$ curl -i http://127.0.0.1:8000/api/v1/admin/users
+HTTP/1.1 401 Unauthorized
+date: Wed, 09 Dec 2026 11:57:51 GMT
+server: uvicorn
+content-length: 59
+content-type: application/json
+
+{"ok":false,"error":{"code":401,"message":"Not logged in"}}
+
+## Extra: GET /admin/sites status codes
+admin  -> 200
+user   -> 403
+none   -> 401
+
+## Hash check: lines in the admin response with a bcrypt hash or a password field
+$ curl -s -b admin.jar http://127.0.0.1:8000/api/v1/admin/users | grep -c '$2b$\|password'
+0
