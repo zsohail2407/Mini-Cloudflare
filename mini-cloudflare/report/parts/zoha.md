@@ -99,3 +99,53 @@ This is the connected socket for my phone. It shows the four values that identif
 - client port: 46446 (picked by the phone's OS)
 
 Evidence: evidence/02-connections/T05-netstat-9000.
+
+### 3.5 /whoami
+
+This is the same idea as the socket tests, but inside the backend. GET /api/v1/whoami returns the client's IP, the server's IP and whether the client is local or remote. It uses the same LOCAL rule as server.py.
+
+**From the laptop**
+
+- Called: http://127.0.0.1:8000/api/v1/whoami
+- client_ip: 127.0.0.1
+- verdict: local
+
+**From my phone**
+
+- Called: http://192.168.100.230:8000/api/v1/whoami
+- client_ip: 192.168.100.229
+- verdict: remote
+
+The phone could reach the API because the backend runs with --host 0.0.0.0, the same as test 4. Evidence: evidence/03-whoami/.
+
+### 3.6 Smoke test
+
+scripts/smoke.sh runs 14 quick checks on the API: health, register, bad input giving 400, login, /auth/me, creating and reading sites, 404 for a missing site, admin routes giving 403 and 401, and logout. It prints PASS or FAIL for each one and uses a new random email every time, so it can be run again and again. On the final main, all 14 passed. Evidence: evidence/05-status-codes/T31-smoke-main.
+
+### 3.7 Answers to Q1–Q4
+
+**Q1. What is a socket? Which 4 values identify one TCP connection?**
+
+A socket is one end of a network connection, an IP address plus a port. A TCP connection is identified by the client IP, client port, server IP and server port. In my netstat test these were 192.168.100.229, 46446, 192.168.100.230 and 9000.
+
+**Q2. What is the difference between a listening socket and a connected socket?**
+
+The listening socket is made with bind() and listen(), and it only waits for new clients. It never sends or receives data. When a client connects, accept() makes a new connected socket just for that client, and the data goes through that one. That is why netstat showed one LISTENING line and a separate ESTABLISHED line for my phone.
+
+**Q3. Tests 1 and 3 both run on the same PC. Why does the server see 127.0.0.1 in one and the LAN IP in the other?**
+
+The server sees the address the client used to send from. In test 1 the client connected to 127.0.0.1, so the traffic went through loopback and came from 127.0.0.1. In test 3 the client connected to the LAN IP, so the laptop sent it through the Wi-Fi interface, and it came from 192.168.100.230. It is the same laptop both times, which is why both are LOCAL.
+
+**Q4. Why was test 2 refused? What does binding to 127.0.0.1 vs 0.0.0.0 mean?**
+
+Binding to 127.0.0.1 means the server only listens on loopback, which only the same laptop can reach. My phone's connection arrived on the Wi-Fi address, where nothing was listening on port 9000, so it failed (a timeout on Windows, refused on Linux). Binding to 0.0.0.0 means listening on every interface, so the server can be reached on 127.0.0.1 and on the LAN IP, which is why test 4 worked.
+
+### 3.8 Git history
+
+We used one GitHub repo, and each of us had our own branch: ali, zainab and zoha. Nobody worked directly on main. When a task was working, we merged main into our own branch, tested it, then merged our branch into main and pushed, one person at a time. Each file had one owner, so we almost never had conflicts. Every commit message starts with the task ID, for example "Z3: socket tests 1-4 and netstat evidence".
+
+git shortlog -sn main shows commits from all three of us:
+
+- Ali Zafar Awan: 21
+- zsohail2407 (Zoha): 13
+- Zainab Tariq: 12
