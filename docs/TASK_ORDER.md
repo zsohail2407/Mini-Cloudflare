@@ -37,7 +37,7 @@ This step unblocks everyone.
 | Kickoff | All | 15 min: agree interfaces I-01 to I-10 ([SRS §11](SRS.md#11-team-roles--work-split)); on a call; confirm Zoha's and Zainab's phones are ready as partner devices (SRS §5.3) | Nothing | ✅ |
 | A1 | Ali | Repo skeleton: `.gitignore` first, folders, `requirements.txt`, `.env.example`, router stubs; merge to `main` at once | Nothing | ✅ |
 | G1 | Zainab | Create `minicf` DB user + database, confirm `127.0.0.1` only; help others with Postgres | Nothing |✅|
-| Z1 | Zoha | Own venv + DB; laptop and phone IPs in SRS §5.3; laptop pings own phone; open TCP 9000 and 8000 in the firewall | Nothing | |
+| Z1 | Zoha | Own venv + DB; laptop and phone IPs in SRS §5.3; laptop pings own phone; open TCP 9000 and 8000 in the firewall | Nothing | ✅ |
 
 ### Step 2 — First code (Session 1)
 
@@ -45,14 +45,14 @@ This step unblocks everyone.
 |---|---|---|---|---|
 | A2 | Ali | `config.py`, `db.py`, `models.py` (User, Site) | A1 | ✅ |
 | G2 | Zainab | `schemas_sites.py` (SiteCreate, SiteUpdate, SiteOut) | A1 |✅|
-| Z2 | Zoha | `sockets/server.py` + `sockets/client.py`; quick test 1 | Z1 | |
+| Z2 | Zoha | `sockets/server.py` + `sockets/client.py`; quick test 1 | Z1 | ✅ |
 
 ### Step 3 — Security helpers & socket tests (Session 1)
 
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
 | A3 | Ali | `security.py` (6 helpers) + `deps.py` (401 / 403) | A2 | ✅ |
-| Z3 | Zoha | Socket tests 1–4 with own phone as partner, `ss`/`netstat` capture, real test table; merge to `main` | Z2 | |
+| Z3 | Zoha | Socket tests 1–4 with own phone as partner, `ss`/`netstat` capture, real test table; merge to `main` | Z2 | ✅ |
 
 While waiting, Zainab reads PDF §3.2, 3.5 and 3.6, and drafts `routers/sites.py` against the agreed function names (I-03).
 
@@ -61,7 +61,7 @@ While waiting, Zainab reads PDF §3.2, 3.5 and 3.6, and drafts `routers/sites.py
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
 | A4 | Ali | `main.py` (JSON shape, 422→400, error handlers, all routers) + `seed_admin.py`; merge to `main`. Tell the group: "foundation is in" | A3 | ✅ |
-| Z5 | Zoha | `scripts/smoke.sh` (14 checks, PASS/FAIL, exit code); merge to `main` | A1 | |
+| Z5 | Zoha | `scripts/smoke.sh` (14 checks, PASS/FAIL, exit code); merge to `main` | A1 | ✅ |
 
 ### Step 5 — Features (Session 2)
 
@@ -69,7 +69,7 @@ While waiting, Zainab reads PDF §3.2, 3.5 and 3.6, and drafts `routers/sites.py
 |---|---|---|---|---|
 | A5 | Ali | Register, login (cookie), logout | A4 | ✅ |
 | G3 | Zainab | Pull foundation, own `.env`, run server, test users + hand-made tokens | A4, G1 |✅|
-| Z4 | Zoha | `routers/whoami.py`; local test + remote test from own phone; merge to `main` | A4, Z3 | |
+| Z4 | Zoha | `routers/whoami.py`; local test + remote test from own phone; merge to `main` | A4, Z3 | ✅ |
 
 ### Step 6 — More features (Session 2)
 
