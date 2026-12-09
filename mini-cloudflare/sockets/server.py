@@ -59,11 +59,17 @@ def main() -> None:
     server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     server.bind((args.host, args.port))
     server.listen()
+    # Wake up every second so Ctrl+C works on Windows (a blocking accept() ignores it there).
+    server.settimeout(1.0)
     print(f"Listening on {args.host}:{args.port} (Ctrl+C to stop)", flush=True)
 
     try:
         while True:
-            conn, addr = server.accept()  # returns a NEW connected socket
+            try:
+                conn, addr = server.accept()  # returns a NEW connected socket
+            except socket.timeout:
+                continue
+            conn.settimeout(None)  # the connected socket waits as long as the client needs
             print(f"connection from {addr[0]}:{addr[1]}", flush=True)
             threading.Thread(target=handle_client, args=(conn, addr), daemon=True).start()
     except KeyboardInterrupt:
