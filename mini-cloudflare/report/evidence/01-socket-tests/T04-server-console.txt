@@ -1,0 +1,5 @@
+=== T-04 server console (bind 0.0.0.0, phone 192.168.100.229 -> laptop 192.168.100.230:9000) ===
+Listening on 0.0.0.0:9000 (Ctrl+C to stop)
+connection from 192.168.100.229:49312
+  192.168.100.229:49312 sent: 'hello'  -> REMOTE
+closed 192.168.100.229:49312

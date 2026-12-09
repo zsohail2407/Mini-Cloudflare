@@ -1,0 +1,4 @@
+Listening on 0.0.0.0:9000 (Ctrl+C to stop)
+connection from 192.168.100.230:57789
+  192.168.100.230:57789 sent: 'hi'  -> LOCAL
+closed 192.168.100.230:57789

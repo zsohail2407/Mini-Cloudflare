@@ -1,0 +1,2 @@
+CONNECTED 127.0.0.1:60740 -> 127.0.0.1:9000
+REPLY: LOCAL (server saw you as 127.0.0.1:60740)
