@@ -60,21 +60,18 @@ The methods follow REST meaning: `POST` creates something or performs an action 
 
 ### 1.3 Authentication flow
 
-```mermaid
-sequenceDiagram
-  participant C as Client (curl / browser)
-  participant A as FastAPI
-  participant D as PostgreSQL
-  C->>A: POST /auth/login {email, password}
-  A->>D: SELECT user WHERE email = ...
-  D-->>A: row with bcrypt hash
-  A->>A: bcrypt.checkpw OK → sign JWT (HS256)
-  A-->>C: 200 + Set-Cookie: token=JWT; HttpOnly; SameSite=strict
-  C->>A: GET /admin/users (cookie sent automatically)
-  A->>A: current_user: check signature + expiry, load user → else 401
-  A->>A: require_admin: role == "admin"? → else 403
-  A-->>C: 200 / 401 / 403
-```
+The order of messages for a login, then an admin request:
+
+1. Client → API: `POST /auth/login {email, password}`.
+2. API → PostgreSQL: `SELECT` the user by email. The database returns the row with the bcrypt hash.
+3. API: `bcrypt.checkpw` succeeds, so it signs a JWT with HS256.
+4. API → Client: `200` + `Set-Cookie: token=<JWT>; HttpOnly; SameSite=strict`.
+5. Client → API: `GET /admin/users`. The browser (or `curl -b`) sends the cookie automatically.
+6. API, `current_user`: checks the signature and expiry, then loads the user. On any failure it returns **401**.
+7. API, `require_admin`: if the role is not `admin`, it returns **403**.
+8. API → Client: `200` with the user list.
+
+Each step in detail:
 
 1. **Register.** Pydantic checks the email format and that the password is 8–72 characters (bcrypt only uses the first 72 bytes). The email is lower-cased. The password is stored only as a **bcrypt hash** (salted, one-way, starts with `$2b$`). The role is **always** `user`. A user cannot make themselves admin, because only `seed_admin.py` creates admins. A duplicate email returns 400.
 2. **Login.** We look up the email and check the password with `bcrypt.checkpw`. An unknown email and a wrong password both return the **same** 401 `"Wrong email or password"`, so an attacker cannot learn which emails exist. For an unknown email we also check the password against a dummy hash, so both cases take the same time. On success we sign a JWT and send it **only** in a cookie, never in the JSON body.
