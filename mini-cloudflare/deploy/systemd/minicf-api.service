@@ -1,0 +1,17 @@
+[Unit]
+Description=Mini Cloudflare API (gunicorn + uvicorn workers)
+Wants=network-online.target postgresql.service
+After=network-online.target postgresql.service
+
+[Service]
+User=minicf
+Group=minicf
+WorkingDirectory=/opt/minicf/backend
+ExecStart=/opt/minicf/backend/venv/bin/gunicorn app.main:app \
+    --worker-class uvicorn.workers.UvicornWorker --workers 2 \
+    --bind 192.168.20.20:8000 --access-logfile - --error-logfile - --no-control-socket
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
