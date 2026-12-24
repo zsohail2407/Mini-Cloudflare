@@ -1,0 +1,6 @@
+$ curl -H "X-Real-IP: 9.9.9.9" http://192.168.20.10/api/v1/whoami
+{"ok":true,"data":{"client_ip":"192.168.20.10","server_ip":"192.168.20.20","verdict":"remote","x_real_ip":"192.168.20.1","x_forwarded_for":"192.168.20.1"}}
+
+$ curl -H "X-Forwarded-For: 9.9.9.9" http://192.168.20.10/api/v1/whoami
+{"ok":true,"data":{"client_ip":"192.168.20.10","server_ip":"192.168.20.20","verdict":"remote","x_real_ip":"192.168.20.1","x_forwarded_for":"9.9.9.9, 192.168.20.1"}}
+
