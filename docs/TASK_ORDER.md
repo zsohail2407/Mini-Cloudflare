@@ -117,7 +117,7 @@ While waiting, Zainab reads PDF §3.2, 3.5 and 3.6, and drafts `routers/sites.py
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
 | A8 | Ali | `report/parts/ali.md` (auth, JWT, cookie, weaknesses); viva prep | A7 | ✅ |
-| G8 | Zainab | `report/parts/zainab.md` (DB link, encryption, status codes, Q5); viva prep | G7 | |
+| G8 | Zainab | `report/parts/zainab.md` (DB link, encryption, status codes, Q5); viva prep | G7 | ✅ |
 | Z8 | Zoha | `report/parts/zoha.md` (sockets, whoami, Q1–Q4, Git history); then join all parts into `report/report.md` | Z7 to start; A8 and G8 before the join | ✅ |
 
 ### Step 11 — Final rehearsal (Session 4, last 30 minutes)
@@ -267,14 +267,14 @@ This step unblocks everyone. A9, G9 and Z9 are merged to `main` as soon as they 
 |---|---|---|---|---|
 | P2 Kickoff | All | 15 min on a call: agree interfaces I-11 to I-18 ([SRS §11.4](SRS.md#114-phase-2-roles-and-interfaces-phase-2)); confirm both VMs are installed on every laptop, the deployment host (OD-11) and each member's remote client (OD-17) | Nothing | |
 | A9 | Ali | Lab network guide: host-only network (DHCP off), adapters, `deploy/netplan/*.yaml`, VM1 `/etc/hosts`, SSH, port forward 8080 → VM1:80; merge at once | Nothing | |
-| G9 | Zainab | Vite + Vue skeleton, `vite.config.js` proxy, `api.js`, `router.js` with stub views for every owner; `gunicorn` in `requirements.txt`; merge at once | Nothing | |
-| Z9 | Zoha | PostgreSQL on VM2: user + DB, `listen_addresses = 'localhost'`, `deploy/postgres/pg_hba.conf`; merge | Nothing | |
+| G9 | Zainab | Vite + Vue skeleton, `vite.config.js` proxy, `api.js`, `router.js` with stub views for every owner; `gunicorn` in `requirements.txt`; merge at once | Nothing | ✅ |
+| Z9 | Zoha | PostgreSQL on VM2: user + DB, `listen_addresses = 'localhost'`, `deploy/postgres/pg_hba.conf`; merge | Nothing | ✅ |
 
 ### P2 Step 2 — Services on the VMs (Session 1)
 
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
-| G10 | Zainab | Backend on VM2: `deploy/systemd/minicf-api.service`, `git archive` copy, venv, VM2 `.env`, seed, service enabled; merge | A9, Z9, G9 | |
+| G10 | Zainab | Backend on VM2: `deploy/systemd/minicf-api.service`, `git archive` copy, venv, VM2 `.env`, seed, service enabled; merge | A9, Z9, G9 | ✅ |
 | A10 | Ali | Nginx on VM1: `deploy/nginx/lab.conf` (the PDF's config), first build in `/var/www/app`; merge | A9, G9 | |
 | Z10 | Zoha | `SitesView.vue` (records table, delete, edit link, "show all" for admins) | G9 | |
 
