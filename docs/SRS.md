@@ -623,7 +623,7 @@ vue-router in **history mode** (`createWebHistory`), so URLs look like `/sites`,
   | Who calls | Address used | `client_ip` | `x_real_ip` |
   |---|---|---|---|
   | The host laptop, through Nginx | `http://192.168.20.10` | `192.168.20.10` | `192.168.20.1` |
-  | A phone or another laptop, through the port forward | `http://<LAN IP>:8080` | `192.168.20.10` | `10.0.2.2` (VirtualBox NAT replaces the device's IP, §5.16) |
+  | A phone or another laptop, through the port forward | `http://<LAN IP>:8080` | `192.168.20.10` | the device's own IP on Ali's laptop, e.g. `192.168.100.132`; some setups show `10.0.2.2` (§5.16) |
   | The host laptop, straight to the backend | `http://192.168.20.20:8000` | `192.168.20.1` | `null` |
 
 - **`/health`:** `{"ok": true, "data": {"hostname": "bscs25020-api", "ip": "192.168.20.20", "database": true}}`.
@@ -684,7 +684,7 @@ The lab network only exists inside the laptop, so a phone or another laptop cann
 
 **What a remote client must see:** the app works through port 8080; `curl http://<LAN IP>:8000/api/v1/health` and `nc -vz <LAN IP> 5432` are **refused**, because the host forwards neither port and VM2 is only on the lab network.
 
-**Which IP does Nginx see?** VirtualBox NAT replaces the device's address with its own gateway `10.0.2.2`, just like a home router does, so `X-Real-IP` shows `10.0.2.2`, not the phone's IP. This is good material for Q4. If the TA wants the phone's own IP in the evidence (OD-18), add a third adapter to VM1 set to **Bridged** (DHCP from the home router) and open `http://<VM1's bridged IP>` from the phone instead.
+**Which IP does Nginx see?** On Ali's laptop (VirtualBox 7.2.6 on Linux) the port forward keeps the device's address, so `X-Real-IP` shows the phone's own IP (tested 2026-12-25: `192.168.100.132`). Opening `http://127.0.0.1:8080` on the laptop itself shows VirtualBox's gateway `10.0.2.2` instead. Other VirtualBox versions may show `10.0.2.2` for every device, so write down what you see. This is good material for Q4. Only if you see `10.0.2.2` and the TA wants the phone's own IP (OD-18), add a third adapter to VM1 set to **Bridged** (DHCP from the home router) and open `http://<VM1's bridged IP>` from the phone instead.
 
 ### 5.17 Option B: the two VMs on two laptops (Phase 2)
 
@@ -1317,7 +1317,7 @@ curl -s http://192.168.20.20:8000/api/v1/whoami         # straight to VM2: clien
 cd mini-cloudflare && BASE=$B bash scripts/smoke.sh     # 14 × PASS through Nginx
 
 # Phone (Termux) or another laptop on the same Wi-Fi (over Tailscale use the host's 100.x.y.z)
-curl -s http://<laptop LAN IP>:8080/api/v1/whoami             # x_real_ip 10.0.2.2 (VirtualBox NAT)
+curl -s http://<laptop LAN IP>:8080/api/v1/whoami             # x_real_ip = the device's own IP (or 10.0.2.2, see 5.16)
 curl -s -m 5 http://<laptop LAN IP>:8000/api/v1/health        # refused: nothing forwards 8000
 nc -vz <laptop LAN IP> 5432                                   # refused
 BASE=http://<laptop LAN IP>:8080/api/v1 bash scripts/smoke.sh # another laptop: 14 × PASS
@@ -1929,7 +1929,7 @@ T-36 to T-44 run in development (`npm run dev` + the Phase 1 backend on `127.0.0
 | T-53 | Integration in the browser | `http://192.168.20.10`: register, log in, add a record, list, refresh `/sites`, change password, log out; admin route 200/403/401 again | Everything works; the address bar never shows `192.168.20.20` | Zainab | FR-DEP-08 | |
 | T-54 | Health through VM1 | `curl http://192.168.20.10/api/v1/health`; VM2: `sudo systemctl stop postgresql`; again; `sudo systemctl start postgresql`; again | `bscs25020-api`, `192.168.20.20`, `true`; then `false` (still 200); then `true` | Zoha | FR-DEP-09, FR-HEALTH-02 | |
 | T-55 | Client IP through the proxy | Host: `curl http://192.168.20.10/api/v1/whoami`; VM2: `journalctl -u minicf-api -n 5`; then `curl http://192.168.20.20:8000/api/v1/whoami` | Through VM1: `client_ip 192.168.20.10`, `x_real_ip 192.168.20.1`, the log line shows both; direct: `client_ip 192.168.20.1`, headers `null` | Ali | FR-WHO-03, 04 | |
-| T-56 | Remote clients | From a phone **or** another laptop: browser `http://<LAN IP>:8080` (login, form, list, Status page); `curl -m 5 http://<LAN IP>:8000/api/v1/health`; `nc -vz <LAN IP> 5432` | App works; Status shows `x_real_ip 10.0.2.2`; 8000 and 5432 refused | Ali (Zainab, Zoha repeat) | FR-DEP-10, FR-VM-07 | |
+| T-56 | Remote clients | From a phone **or** another laptop: browser `http://<LAN IP>:8080` (login, form, list, Status page); `curl -m 5 http://<LAN IP>:8000/api/v1/health`; `nc -vz <LAN IP> 5432` | App works; Status shows the device's own IP as `x_real_ip` (or `10.0.2.2`, §5.16); 8000 and 5432 refused | Ali (Zainab, Zoha repeat) | FR-DEP-10, FR-VM-07 | |
 | T-57 | Restarts | VM2: `sudo systemctl kill minicf-api`, wait, `systemctl status minicf-api`; then `sudo reboot` VM2 and VM1; repeat T-54 and open the list | Backend back by itself (new PID); after the reboots all three services active, `database: true`, records still there | Zainab | FR-DEP-07, NFR-REL-05 | |
 | T-58 | Smoke through VM1 | Host: `BASE=http://192.168.20.10/api/v1 bash scripts/smoke.sh`; another laptop: `BASE=http://<LAN IP>:8080/api/v1 bash scripts/smoke.sh` | 14 × PASS, exit code 0, both times | Ali | FR-EVID-02 | |
 | T-59 | Guides work | Follow only the README and §7.10–7.14 on another laptop (Linux and Windows) | Both VMs work, app reachable on `http://192.168.20.10` | Ali (Zoha on Windows) | FR-EVID-07, NFR-REL-07 | |
@@ -1969,7 +1969,7 @@ T-36 to T-44 run in development (`npm run dev` + the Phase 1 backend on `127.0.0
 | R-22 (Phase 2) | A secret is copied to a VM or committed | Low | High | `git archive` sends only committed files; `.env` made on VM2; T-60 |
 | R-23 (Phase 2) | Option B: the Wi-Fi drops bridged VM traffic | Medium | Low | Phone hotspot or Ethernet; else stay on Option A (B is only a Could) |
 | R-24 (Phase 2) | Conflicts in shared files (`router.js`, `requirements.txt`) | Low | Medium | One owner each; Zainab creates all stubs in G9 and adds `gunicorn` there |
-| R-25 (Phase 2) | The phone's own IP never shows up (VirtualBox NAT shows `10.0.2.2`) | High | Low | Explain it in Q4; if the TA wants the phone's IP, add a bridged adapter to VM1 (OD-18) |
+| R-25 (Phase 2) | The phone's own IP does not show up (some VirtualBox versions show `10.0.2.2`; Ali's shows the real IP) | Low | Low | Explain it in Q4; if the TA wants the phone's IP, add a bridged adapter to VM1 (OD-18) |
 
 ### 14.2 Limitations (state these honestly in the report)
 
@@ -1986,7 +1986,7 @@ T-36 to T-44 run in development (`npm run dev` + the Phase 1 backend on `127.0.0
 - No firewall rules inside the VMs yet (UFW is Phase 3); the lab network is private to the laptop, and only port 8080 is opened on the host.
 - The host itself can still reach the backend on `192.168.20.20:8000` over the lab network (other devices cannot).
 - `X-Real-IP` / `X-Forwarded-For` can be faked by anyone who reaches port 8000, so we only show them and never trust them.
-- Through the port forward, Nginx sees VirtualBox's `10.0.2.2`, not the phone's own IP.
+- Through the port forward, the address Nginx sees may differ between VirtualBox setups: it is the device's own IP on Ali's laptop, but it could be VirtualBox's `10.0.2.2`.
 - The VMs do not start when the laptop boots; someone starts them in VirtualBox, and then every service comes up by itself.
 - One VM per role: no redundancy, no database backups.
 - The frontend route guard only hides pages; the real checks are in the backend (401/403).
@@ -2014,7 +2014,7 @@ T-36 to T-44 run in development (`npm run dev` + the Phase 1 backend on `127.0.0
 | OD-15 (Phase 2) | Does the frontend need an admin page and a status page (not in the PDF)? | All three | Yes, as Should items (§4.2) |
 | OD-16 (Phase 2) | Can we use Docker instead of the VMs? | TA | **Answered 2026-12-11: no, VMs are compulsory.** The Docker design is kept in Appendix A for Phase 3 |
 | OD-17 (Phase 2) | Which remote client does each member use? | All three, in kickoff | Zoha and Zainab: own phone on the same Wi-Fi; Ali: a teammate's laptop over Tailscale, or a family laptop on the same Wi-Fi. Any member may use either option |
-| OD-18 (Phase 2) | Through the port forward Nginx sees `10.0.2.2`, not the phone's IP. Is that enough for the "from outside" evidence? | TA | Yes, and we explain why; if not, add a bridged adapter to VM1 (§5.16) |
+| OD-18 (Phase 2) | If Nginx sees `10.0.2.2` through the port forward and not the phone's IP, is that enough for the "from outside" evidence? (Not needed on Ali's laptop: it shows the phone's IP.) | TA | Yes, and we explain why; if not, add a bridged adapter to VM1 (§5.16) |
 
 ---
 

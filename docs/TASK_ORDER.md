@@ -291,7 +291,7 @@ This step unblocks everyone. A9, G9 and Z9 are merged to `main` as soon as they 
 |---|---|---|---|---|
 | G12 | Zainab | `ChangePasswordView.vue`; dev evidence (relative requests, HttpOnly cookie, empty `localStorage`, `grep` of `dist/`); merge | G11 | |
 | Z11 | Zoha | `SiteFormView.vue` (create: name, slug, origin URL, secret; edit: name + settings); merge | Z10 | |
-| A11 | Ali | `/whoami` + `x_real_ip`, `x_forwarded_for`, log line; `StatusView.vue`; evidence from the host + **another laptop** through port 8080; merge | A10, G10 | |
+| A11 | Ali | `/whoami` + `x_real_ip`, `x_forwarded_for`, log line; `StatusView.vue`; evidence from the host + **another laptop** through port 8080; merge | A10, G10 |✅|
 
 ### P2 Step 5 — Admin page (Session 2)
 
