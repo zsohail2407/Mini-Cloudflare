@@ -1,0 +1,12 @@
+$ curl http://192.168.20.10/api/v1/whoami        # through Nginx on VM1
+{"ok":true,"data":{"client_ip":"192.168.20.10","server_ip":"192.168.20.20","verdict":"remote","x_real_ip":"192.168.20.1","x_forwarded_for":"192.168.20.1"}}
+
+$ curl http://192.168.20.20:8000/api/v1/whoami   # straight to VM2
+{"ok":true,"data":{"client_ip":"192.168.20.1","server_ip":"192.168.20.20","verdict":"remote","x_real_ip":null,"x_forwarded_for":null}}
+
+$ ssh lab@192.168.20.20 journalctl --no-pager -u minicf-api -n 5
+Dec 24 20:47:48 bscs25020-api gunicorn[4439]: [2026-12-24 20:47:48 +0000] [4439] [INFO] Application startup complete.
+Dec 24 20:48:41 bscs25020-api gunicorn[4439]: [2026-12-24 20:48:41 +0000] [4439] [INFO] whoami client=192.168.20.10 x-real-ip=192.168.20.1
+Dec 24 20:48:41 bscs25020-api gunicorn[4439]: 192.168.20.10:45892 - "GET /api/v1/whoami HTTP/1.0" 200
+Dec 24 20:48:41 bscs25020-api gunicorn[4438]: [2026-12-24 20:48:41 +0000] [4438] [INFO] whoami client=192.168.20.1 x-real-ip=None
+Dec 24 20:48:41 bscs25020-api gunicorn[4438]: 192.168.20.1:36342 - "GET /api/v1/whoami HTTP/1.1" 200
