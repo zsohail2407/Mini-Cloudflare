@@ -317,7 +317,7 @@ This step unblocks everyone. A9, G9 and Z9 are merged to `main` as soon as they 
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
 | Z13 | Zoha | DB evidence on VM2 (psql ciphertext vs browser, `$2b$`, health true/false with PostgreSQL stopped, `ss`, `pg_hba.conf`, 5432 refused from VM1); browser test through VM1; **own phone**: app works, 8000 + 5432 refused | G10, A10, Z11 | |
-| A12 | Ali | Network evidence (addressing table + MACs, `ip addr/route/neigh` on both VMs and the host, pings, `/etc/hosts`, `nsswitch.conf`, `ss` on VM1); `report/phase2/evidence/` with 10 folders; README "Deploy on two VMs" + "Test from a phone or another laptop" | A10 | |
+| A12 | Ali | Network evidence (addressing table + MACs, `ip addr/route/neigh` on both VMs and the host, pings, `/etc/hosts`, `nsswitch.conf`, `ss` on VM1); `report/phase2/evidence/` with 10 folders; README "Deploy on two VMs" + "Test from a phone or another laptop" | A10 | ✅ |
 
 ### P2 Step 7 — Final run on the deployment host (Session 3, on a call)
 

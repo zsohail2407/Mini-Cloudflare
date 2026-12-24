@@ -93,6 +93,8 @@ Turn both VMs off first.
    ip -br addr        # enp0s8 has 192.168.20.10 on VM1, 192.168.20.20 on VM2
    ```
 
+   If the address is not there yet, wait a few seconds and run `ip -br addr` again.
+
 5. **VM1 only:** give VM2 a name.
 
    ```bash
