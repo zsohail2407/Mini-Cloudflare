@@ -275,7 +275,7 @@ This step unblocks everyone. A9, G9 and Z9 are merged to `main` as soon as they 
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
 | G10 | Zainab | Backend on VM2: `deploy/systemd/minicf-api.service`, `git archive` copy, venv, VM2 `.env`, seed, service enabled; merge | A9, Z9, G9 | ✅ |
-| A10 | Ali | Nginx on VM1: `deploy/nginx/lab.conf` (the PDF's config), first build in `/var/www/app`; merge | A9, G9 | |
+| A10 | Ali | Nginx on VM1: `deploy/nginx/lab.conf` (the PDF's config), first build in `/var/www/app`; merge | A9, G9 | ✅ |
 | Z10 | Zoha | `SitesView.vue` (records table, delete, edit link, "show all" for admins) | G9 | |
 
 ### P2 Step 3 — Everyone's own VMs + auth pages (Session 2)
