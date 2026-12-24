@@ -1,6 +1,6 @@
 # Git Team Guide for Mini Cloudflare
 
-This guide explains how our group of three works together on one repo without breaking each other's code. The rules behind it are in [SRS §9.5](docs/SRS.md#95-git-workflow).
+This guide explains how our group of three works together on one repo without breaking each other's code. The rules behind it are in [SRS §9.5](SRS.md#95-git-workflow).
 
 ## How it works
 
@@ -28,7 +28,7 @@ your branch  ●──●──●    ●──●─●
 ### 1. Install the tools
 - [Git](https://git-scm.com/downloads)
 - [VS Code](https://code.visualstudio.com/)
-- Python 3.12 or newer, PostgreSQL 16 or newer, curl (on Windows also Git Bash). Details: [SRS §9.1](docs/SRS.md#91-tools-and-versions)
+- Python 3.12 or newer, PostgreSQL 16 or newer, curl (on Windows also Git Bash). Details: [SRS §9.1](SRS.md#91-tools-and-versions)
 
 ### 2. Tell Git who you are
 Open a terminal and run:
@@ -100,7 +100,7 @@ git merge main            # bring everyone's latest work into your branch
 
 ### Step 2: Do your work
 
-Only edit **files you own** ([SRS §9.2](docs/SRS.md#92-folder-and-file-structure)). If you need a change in someone else's file, ask them.
+Only edit **files you own** ([SRS §9.2](SRS.md#92-folder-and-file-structure)). If you need a change in someone else's file, ask them.
 
 To test, run the backend and open `http://127.0.0.1:8000/docs`:
 
@@ -225,7 +225,7 @@ The old secret stays in Git history, which is why step 2 matters most.
 3. **Run `git status` before every `git switch`.** Uncommitted changes can block the switch or follow you to the wrong branch.
 4. **Pull from `main` before you start and before you merge.**
 5. **Never push code that doesn't run.**
-6. **Only edit files you own** ([SRS §9.2](docs/SRS.md#92-folder-and-file-structure)). For example, only Ali edits `main.py`; only Zoha edits `sockets/server.py`.
+6. **Only edit files you own** ([SRS §9.2](SRS.md#92-folder-and-file-structure)). For example, only Ali edits `main.py`; only Zoha edits `sockets/server.py`.
 7. **Commit messages start with the task ID**: `G4: add GET /sites/{id}`, not `update`, `fix` or `.`.
 8. **Never commit `.env` or paste secrets** in the chat or the report.
 

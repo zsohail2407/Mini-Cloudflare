@@ -559,9 +559,9 @@ flowchart LR
 
 | Machine | Hostname | Adapter 1: NAT | Adapter 2: lab network | Default gateway | MAC of adapter 2 (from `ip link`) | Role |
 |---|---|---|---|---|---|---|
-| Host laptop | (own) | — | `vboxnet0` (Windows: "VirtualBox Host-Only Ethernet Adapter"): `192.168.20.1/24` | own Wi-Fi router | fill in | Browser, curl, ssh, VirtualBox |
-| VM1 | `bscs25020-web` | `enp0s3`, `10.0.2.15` (DHCP) | `enp0s8`: `192.168.20.10/24` (static) | `10.0.2.2` via NAT only | fill in | Nginx + frontend |
-| VM2 | `bscs25020-api` | `enp0s3`, `10.0.2.15` (DHCP) | `enp0s8`: `192.168.20.20/24` (static) | `10.0.2.2` via NAT only | fill in | Backend + PostgreSQL |
+| Host laptop | (own) | — | `vboxnet0` (Windows: "VirtualBox Host-Only Ethernet Adapter"): `192.168.20.1/24` | own Wi-Fi router | `0a:00:27:00:00:00` | Browser, curl, ssh, VirtualBox |
+| VM1 | `bscs25020-web` | `enp0s3`, `10.0.2.15` (DHCP) | `enp0s8`: `192.168.20.10/24` (static) | `10.0.2.2` via NAT only | `08:00:27:c7:ed:33` | Nginx + frontend |
+| VM2 | `bscs25020-api` | `enp0s3`, `10.0.2.15` (DHCP) | `enp0s8`: `192.168.20.20/24` (static) | `10.0.2.2` via NAT only | `08:00:27:c3:a7:dc` | Backend + PostgreSQL |
 
 Fill the MAC column from the **deployment host** (OD-11) and copy the table into the report.
 
@@ -1392,7 +1392,7 @@ BASE=http://<laptop LAN IP>:8080/api/v1 bash scripts/smoke.sh # another laptop: 
 | OpenSSH: `ssh`, `scp` (Phase 2) | built in on Linux and Windows 10/11 | Copy code and builds to the VMs |
 | Tailscale (Phase 2, optional) | any | Remote test from a teammate's laptop in another home |
 
-**Install before the day:** Python 3.12+, Git, VS Code, PostgreSQL 16+, curl (and Git Bash on Windows). Zoha (repo owner) adds Ali and Zainab as collaborators; they accept the invite. Follow the one-time setup in [GIT_GUIDE.md](../GIT_GUIDE.md).
+**Install before the day:** Python 3.12+, Git, VS Code, PostgreSQL 16+, curl (and Git Bash on Windows). Zoha (repo owner) adds Ali and Zainab as collaborators; they accept the invite. Follow the one-time setup in [GIT_GUIDE.md](GIT_GUIDE.md).
 
 **Install before the Phase 2 day:** Node.js 22 LTS, VirtualBox 7, the Ubuntu Server 24.04 ISO, and both VMs installed (§7.10). You need about 25 GB of free disk and 8 GB of RAM.
 
@@ -1538,7 +1538,7 @@ The master doc puts `/health` and `/whoami` together in `routers/system.py`. We 
 | Secrets | Never commit `.env`. Share nothing secret in the chat. Each member makes their own keys. |
 | Commits | Small and often, message starts with the task ID. The PDF checks that every member has commits. |
 
-Step-by-step commands for all of this (setup, daily loop, merging into `main`, fixing conflicts, a leaked secret) are in [GIT_GUIDE.md](../GIT_GUIDE.md).
+Step-by-step commands for all of this (setup, daily loop, merging into `main`, fixing conflicts, a leaked secret) are in [GIT_GUIDE.md](GIT_GUIDE.md).
 
 ---
 

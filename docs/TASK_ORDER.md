@@ -20,9 +20,9 @@ Go through the steps from top to bottom. Tasks in the same step can be done at t
 
 **Legend:** ✅ = done · 🔄 = must be redone or re-tested · empty = not done yet
 
-**Before the day (everyone):** install Python 3.12+, Git, VS Code, PostgreSQL 16+ and curl (plus Git Bash on Windows), get repo access (Zoha adds Ali and Zainab as collaborators), and create your personal branch (`ali`, `zainab` or `zoha`). **Zoha and Zainab:** also set up your phone as the partner device (Termux or a-Shell, `client.py` copied, laptop can `ping` it): [SRS §5.3](SRS.md#53-network-setup-and-ip-record). Steps: [GIT_GUIDE.md](../GIT_GUIDE.md) → One-time setup.
+**Before the day (everyone):** install Python 3.12+, Git, VS Code, PostgreSQL 16+ and curl (plus Git Bash on Windows), get repo access (Zoha adds Ali and Zainab as collaborators), and create your personal branch (`ali`, `zainab` or `zoha`). **Zoha and Zainab:** also set up your phone as the partner device (Termux or a-Shell, `client.py` copied, laptop can `ping` it): [SRS §5.3](SRS.md#53-network-setup-and-ip-record). Steps: [GIT_GUIDE.md](GIT_GUIDE.md) → One-time setup.
 
-**Git in one line:** work on your own branch → when a task works, merge `main` into your branch and test → merge your branch into `main` and push (say "merging" / "merged" in the chat, one person at a time) → everyone merges `main` into their branch. Steps: [GIT_GUIDE.md](../GIT_GUIDE.md). Never commit `.env`. All project files are text (no Packet Tracer `.pkt` files), so each file has one owner. Ali owns `main.py`, the one file where all parts are combined.
+**Git in one line:** work on your own branch → when a task works, merge `main` into your branch and test → merge your branch into `main` and push (say "merging" / "merged" in the chat, one person at a time) → everyone merges `main` into their branch. Steps: [GIT_GUIDE.md](GIT_GUIDE.md). Never commit `.env`. All project files are text (no Packet Tracer `.pkt` files), so each file has one owner. Ali owns `main.py`, the one file where all parts are combined.
 
 **We work from three homes.** Code is shared through GitHub. Do the kickoff, the halfway check, Z7 and the rehearsal together on a call (Meet or Discord, with screen sharing). Two-device tests use your **own phone** on your home Wi-Fi as the partner device, so nobody waits for a teammate's laptop.
 
@@ -265,8 +265,8 @@ This step unblocks everyone. A9, G9 and Z9 are merged to `main` as soon as they 
 
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
-| P2 Kickoff | All | 15 min on a call: agree interfaces I-11 to I-18 ([SRS §11.4](SRS.md#114-phase-2-roles-and-interfaces-phase-2)); confirm both VMs are installed on every laptop, the deployment host (OD-11) and each member's remote client (OD-17) | Nothing | |
-| A9 | Ali | Lab network guide: host-only network (DHCP off), adapters, `deploy/netplan/*.yaml`, VM1 `/etc/hosts`, SSH, port forward 8080 → VM1:80; merge at once | Nothing | |
+| P2 Kickoff | All | 15 min on a call: agree interfaces I-11 to I-18 ([SRS §11.4](SRS.md#114-phase-2-roles-and-interfaces-phase-2)); confirm both VMs are installed on every laptop, the deployment host (OD-11) and each member's remote client (OD-17) | Nothing | ✅ |
+| A9 | Ali | Lab network guide: host-only network (DHCP off), adapters, `deploy/netplan/*.yaml`, VM1 `/etc/hosts`, SSH, port forward 8080 → VM1:80; merge at once | Nothing | ✅ |
 | G9 | Zainab | Vite + Vue skeleton, `vite.config.js` proxy, `api.js`, `router.js` with stub views for every owner; `gunicorn` in `requirements.txt`; merge at once | Nothing | ✅ |
 | Z9 | Zoha | PostgreSQL on VM2: user + DB, `listen_addresses = 'localhost'`, `deploy/postgres/pg_hba.conf`; merge | Nothing | ✅ |
 
