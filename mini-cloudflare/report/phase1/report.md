@@ -13,7 +13,7 @@ Mini Cloudflare will eventually be a reverse proxy that sits in front of website
 
 We worked from three different homes, so each of us ran everything on our own laptop with our own database and keys. For the tests that need a second device, we used our own phones on the same home Wi-Fi as the partner device.
 
-The report has three parts, one per member. All evidence paths are inside report/evidence/. Lines starting with "Screenshot:" say which picture from report/evidence/ goes there.
+The report has three parts, one per member. All evidence paths are inside report/phase1/evidence/. Lines starting with "Screenshot:" say which picture from report/phase1/evidence/ goes there.
 
 Contents:
 

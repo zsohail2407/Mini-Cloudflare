@@ -12,7 +12,7 @@ Group 23 · CN Project 01, Phase 1 · Timeline: **1 day, 4 sessions** · No Grou
 
 Full task details (what, estimate, "done when") are in [SRS §11.1 Task list per member](SRS.md#111-task-list-per-member). Dependencies with reasons are in [SRS §11.2](SRS.md#112-task-dependencies).
 
-**Where files go:** everything we submit (code, scripts, report, README) lives in the **`mini-cloudflare/`** folder. Paths below like `sockets/server.py` or `report/parts/ali.md` are inside it. Planning docs (`docs/`, `GIT_GUIDE.md`) stay at the top and are not submitted. See [SRS §9.2](SRS.md#92-folder-and-file-structure).
+**Where files go:** everything we submit (code, scripts, report, README) lives in the **`mini-cloudflare/`** folder. Paths below like `sockets/server.py` or `report/phase1/parts/ali.md` are inside it. Planning docs (`docs/`, `GIT_GUIDE.md`) stay at the top and are not submitted. See [SRS §9.2](SRS.md#92-folder-and-file-structure).
 
 ## How to read this file
 
@@ -96,7 +96,7 @@ While waiting, Zainab reads PDF §3.2, 3.5 and 3.6, and drafts `routers/sites.py
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
 | G5 | Zainab | `routers/admin.py` + `routers/health.py`; merge to `main` | G4 |✅|
-| Z6 | Zoha | `report/evidence/` with 7 subfolders; `README.md`, tested in a fresh clone | A4, Z5 | ✅ |
+| Z6 | Zoha | `report/phase1/evidence/` with 7 subfolders; `README.md`, tested in a fresh clone | A4, Z5 | ✅ |
 
 ### Step 8 — Integrate & collect evidence (Session 3)
 
@@ -116,9 +116,9 @@ While waiting, Zainab reads PDF §3.2, 3.5 and 3.6, and drafts `routers/sites.py
 
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
-| A8 | Ali | `report/parts/ali.md` (auth, JWT, cookie, weaknesses); viva prep | A7 | ✅ |
-| G8 | Zainab | `report/parts/zainab.md` (DB link, encryption, status codes, Q5); viva prep | G7 | ✅ |
-| Z8 | Zoha | `report/parts/zoha.md` (sockets, whoami, Q1–Q4, Git history); then join all parts into `report/report.md` | Z7 to start; A8 and G8 before the join | ✅ |
+| A8 | Ali | `report/phase1/parts/ali.md` (auth, JWT, cookie, weaknesses); viva prep | A7 | ✅ |
+| G8 | Zainab | `report/phase1/parts/zainab.md` (DB link, encryption, status codes, Q5); viva prep | G7 | ✅ |
+| Z8 | Zoha | `report/phase1/parts/zoha.md` (sockets, whoami, Q1–Q4, Git history); then join all parts into `report/phase1/report.md` | Z7 to start; A8 and G8 before the join | ✅ |
 
 ### Step 11 — Final rehearsal (Session 4, last 30 minutes)
 
@@ -173,7 +173,7 @@ While waiting, Zainab reads PDF §3.2, 3.5 and 3.6, and drafts `routers/sites.py
 | 7 | Z7 Smoke test on `main` + evidence check | 3 | **A7** |
 | 8 | Z8 Report part, join report, rehearsal | 4 | **A8**, **G8** (for the join) |
 
-**You also help:** file teammates' evidence in `report/evidence/`; help whoever is behind at the halfway mark.
+**You also help:** file teammates' evidence in `report/phase1/evidence/`; help whoever is behind at the halfway mark.
 
 ---
 

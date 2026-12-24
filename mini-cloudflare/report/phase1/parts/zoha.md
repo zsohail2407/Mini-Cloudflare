@@ -12,7 +12,7 @@ This part of the report covers:
 - answers to Q1–Q4
 - how the three of us worked together using Git
 
-Evidence paths are relative to report/.
+Evidence paths are relative to report/phase1/.
 
 ### 3.1 Testing setup
 

@@ -712,19 +712,19 @@ What each finished Phase 1 task becomes, and which Phase 2 task moves it. Phase 
 | A4 `main.py` + seed | uvicorn on the laptop | gunicorn + uvicorn workers on `192.168.20.20:8000` under systemd; seed runs on VM2 | G10 | Zainab |
 | A5, A6 Auth routes, cookie/JWT evidence | Register, login, logout, change password, `/me` | Same routes, now used by the Vue pages; cookie flags checked again in the browser through Nginx | G11, G12 | Zainab |
 | A7 Integration check | Admin 200/403/401, secrets, shortlog | Redone on the VMs, plus the reboot test | G13 | Zainab |
-| A8 Report part | `report/parts/ali.md` | New part `report/phase2/parts/ali.md` | A14 | Ali |
+| A8 Report part | `report/phase1/parts/ali.md` | New part `report/phase2/parts/ali.md` | A14 | Ali |
 | G1 Postgres user + DB | Local Postgres on `127.0.0.1` | Same steps on VM2, plus `pg_hba.conf` with only `127.0.0.1/32` | Z9 | Zoha |
 | G2–G5 Schemas, sites, admin, health | Routes | No code change; tested through VM1; `/health` now reports `bscs25020-api` | Z13 | Zoha |
 | G6 Status-code evidence | `curl -v` for 6 codes | Optional rerun through `http://192.168.20.10` (same codes) | Z13 (Could) | Zoha |
 | G7 DB evidence | Encrypted rows, `$2b$`, health true/false, `ss` 5432, 5432 refused | Redone on VM2: psql, `systemctl stop postgresql`, `ss`, refused from VM1 and from a phone | Z13 | Zoha |
-| G8 Report part | `report/parts/zainab.md` | New part `report/phase2/parts/zainab.md` | G14 | Zainab |
+| G8 Report part | `report/phase1/parts/zainab.md` | New part `report/phase2/parts/zainab.md` | G14 | Zainab |
 | Z1 IPs, firewall | Laptop and phone IPs; ports 9000/8000 opened | Lab network, static IPs, port forward 8080 (allowed in the host firewall) | A9 | Ali |
 | Z2, Z3 Sockets + tests 1–4 | Host programs | Stay on the host; the Phase 1 evidence stands | — | Zoha |
 | Z4 `/whoami` | local/remote verdict | + `x_real_ip`, `x_forwarded_for`; through Nginx the client is `192.168.20.10` | A11 | Ali |
 | Z5 `smoke.sh` | 14 checks | Unchanged; run with `BASE=http://192.168.20.10/api/v1`, and from another laptop with `http://<LAN IP>:8080/api/v1` | A13 | Ali |
 | Z6 README, evidence folders | Setup guide | + "Deploy on two VMs", "Test from a phone or another laptop", `report/phase2/evidence/` | A12 | Ali |
 | Z7 Smoke test on `main` | Final check | Final check on the VMs, from the host and a remote client | A13 | Ali |
-| Z8 Report part + join | `report/report.md` | New part and join in `report/phase2/` | Z14, A14 | Zoha, Ali |
+| Z8 Report part + join | `report/phase1/report.md` | New part and join in `report/phase2/` | Z14, A14 | Zoha, Ali |
 
 The Phase 1 setup on the host (venv, local PostgreSQL) stays: it is the development backend for `npm run dev`.
 
@@ -828,7 +828,7 @@ Priority: M = Must, S = Should. Test IDs refer to [Section 13](#13-testing-plan)
 
 | ID | Requirement | Pri | Owner | Test |
 |---|---|---|---|---|
-| FR-EVID-01 | `report/evidence/` has 7 subfolders (see 9.4), with at least one file for every evidence row in the PDF. | M | Zoha (collects), all capture | T-33 |
+| FR-EVID-01 | `report/phase1/evidence/` has 7 subfolders (see 9.4), with at least one file for every evidence row in the PDF. | M | Zoha (collects), all capture | T-33 |
 | FR-EVID-02 | `scripts/smoke.sh` runs 14 API checks, prints PASS/FAIL per check, and exits non-zero if any fail. | S | Zoha | T-31 |
 | FR-EVID-03 | `README.md` explains prerequisites, DB setup, venv, `.env`, running the backend, seed, smoke test and sockets. | S | Zoha | T-34 |
 | FR-EVID-04 | The report includes setup, socket test table, whoami, DB link, status codes, JWT, encryption, Q1–Q5 and Git history. | M | All (Zoha assembles) | T-33 |
@@ -1469,12 +1469,13 @@ Mini-Cloudflare/                    # the Git repo
     │   ├── seed_admin.py           # Ali
     │   └── smoke.sh                # Zoha
     └── report/
-        ├── parts/
-        │   ├── ali.md              # Ali
-        │   ├── zainab.md           # Zainab
-        │   └── zoha.md             # Zoha
-        ├── report.md               # Zoha (joins the three parts)
-        ├── evidence/               # Zoha creates; everyone adds their own files
+        ├── phase1/                 # Phase 1 report
+        │   ├── parts/
+        │   │   ├── ali.md          # Ali
+        │   │   ├── zainab.md       # Zainab
+        │   │   └── zoha.md         # Zoha
+        │   ├── report.md           # Zoha (joins the three parts)
+        │   └── evidence/           # 7 subfolders (§9.4); Zoha creates
         └── phase2/                 # Phase 2 report, same layout
             ├── parts/
             │   ├── ali.md          # Ali
@@ -1493,7 +1494,7 @@ The master doc puts `/health` and `/whoami` together in `routers/system.py`. We 
 ### 9.3 File ownership rule
 
 - Only the owner edits a file. If you need a change in someone else's file, ask the owner.
-- Each member writes their report part in their own file under `report/parts/`, so there are no merge conflicts. Zoha joins them into `report.md` in Z8.
+- Each member writes their report part in their own file under `report/phase1/parts/`, so there are no merge conflicts. Zoha joins them into `report.md` in Z8.
 - Need a new package? Ask Ali to add it to `requirements.txt`.
 - **Integration point:** `main.py` is the only place where all parts meet. Ali owns it, so Ali is the one person who "combines" everything.
 - **Phase 2:** `frontend/src/router.js` is the frontend's `main.py`. Zainab creates a stub view file for every page in G9 and adds all routes at once, so nobody else edits `router.js`. Each view owner only edits their own `.vue` file.
@@ -1633,7 +1634,7 @@ Each task takes 20–90 minutes. "Est." is a rough guess. Progress ticks are kep
 | A5 | `schemas_auth.py`; `POST /auth/register`, `/auth/login` (cookie), `/auth/logout` | 2 | 45 min | Register 201, login sets cookie, wrong password 401 |
 | A6 | `POST /auth/change-password`, `GET /auth/me`; full cookie-jar test; save `curl -v` cookie flags and decoded JWT to `06-jwt/`; merge to `main` | 2 | 45 min | T-12 to T-19 and T-29 pass |
 | A7 | Integration check on merged `main`: admin route 200/403/401 outputs, secrets check, `git shortlog -sn` | 3 | 45 min | T-26, T-30, T-32 pass; outputs saved |
-| A8 | Write `report/parts/ali.md` (backend setup, REST format, auth flow, JWT signed vs encrypted, cookie flags, known weaknesses); viva prep | 4 | 60 min | Part done; can explain 401 vs 403, cookie, JWT |
+| A8 | Write `report/phase1/parts/ali.md` (backend setup, REST format, auth flow, JWT signed vs encrypted, cookie flags, known weaknesses); viva prep | 4 | 60 min | Part done; can explain 401 vs 403, cookie, JWT |
 
 #### Zainab Tariq — `G`
 
@@ -1646,7 +1647,7 @@ Each task takes 20–90 minutes. "Est." is a rough guess. Progress ticks are kep
 | G5 | `routers/admin.py` (`/admin/users`, `/admin/sites`) and `routers/health.py`; merge to `main` | 3 | 45 min | `/health` shows `database: true`; admin route works with admin token |
 | G6 | Status-code evidence: save one `curl -v` + backend log line for 200, 201, 400, 401, 403, 404 to `05-status-codes/` | 3 | 30 min | Six files saved |
 | G7 | Database evidence: encrypted row vs API, `$2b$` hashes, health true then false, `ss` for 5432, 5432 refused from own phone (§5.3) | 3 | 45 min | T-08–T-11, T-20, T-28 pass; files in `04-`, `07-`, `02-` |
-| G8 | Write `report/parts/zainab.md` (DB link, encryption, sites CRUD, status codes, Q5); viva prep | 4 | 60 min | Part done; can explain 404 ownership, masked secret, Q5 |
+| G8 | Write `report/phase1/parts/zainab.md` (DB link, encryption, sites CRUD, status codes, Q5); viva prep | 4 | 60 min | Part done; can explain 404 ownership, masked secret, Q5 |
 
 #### Zoha Sohail — `Z`
 
@@ -1657,9 +1658,9 @@ Each task takes 20–90 minutes. "Est." is a rough guess. Progress ticks are kep
 | Z3 | Socket tests 1–4 with own phone as partner device (§5.3); `ss`/`netstat` capture with `--hold 30`; fill the real test table; merge to `main` | 1 | 60 min | T-01 to T-05 pass; screenshots in `01-` and `02-` |
 | Z4 | `routers/whoami.py` with the same LOCAL rule; test local from own laptop and remote from own phone; merge to `main` | 2 | 45 min | T-06, T-07 pass; outputs in `03-whoami/` |
 | Z5 | `scripts/smoke.sh`: 14 checks (see T-31), PASS/FAIL per line, random email, non-zero exit on failure; merge to `main` | 2 | 60 min | Script runs; the checks for routes already merged pass |
-| Z6 | Create `report/evidence/` with the 7 subfolders; write `README.md` and test it by following it in a fresh clone | 3 | 45 min | T-34 passes |
+| Z6 | Create `report/phase1/evidence/` with the 7 subfolders; write `README.md` and test it by following it in a fresh clone | 3 | 45 min | T-34 passes |
 | Z7 | Run `smoke.sh` on merged `main` (with Ali); save output; check the evidence table row by row and chase missing files | 3 | 30 min | T-31, T-33 pass |
-| Z8 | Write `report/parts/zoha.md` (socket tests, connections, whoami, Q1–Q4, Git history); join all three parts into `report/report.md`; run the final rehearsal | 4 | 75 min | Report complete; can explain all 4 tests and `0.0.0.0` |
+| Z8 | Write `report/phase1/parts/zoha.md` (socket tests, connections, whoami, Q1–Q4, Git history); join all three parts into `report/phase1/report.md`; run the final rehearsal | 4 | 75 min | Report complete; can explain all 4 tests and `0.0.0.0` |
 
 **Workload check:** Ali about 6 h, Zainab about 6 h, Zoha about 6 h 15 min. Everyone codes, tests, captures evidence, merges their own work and writes a report part.
 
@@ -2000,7 +2001,7 @@ T-36 to T-44 run in development (`npm run dev` + the Phase 1 backend on `127.0.0
 | OD-01 | The PDF says group size 2; we are 3. Is the scope the same? | TA | Same scope, bigger split (this plan) |
 | OD-02 | Is Mini Cloudflare approved, with sites as the "form records"? | TA | Yes, proceed |
 | OD-03 | What is the exact deadline (date and time)? | Course / TA | End of the planned day |
-| OD-04 | Report format: Markdown → PDF, or Word? | All three | `report/report.md`, exported to PDF |
+| OD-04 | Report format: Markdown → PDF, or Word? | All three | `report/phase1/report.md`, exported to PDF |
 | OD-05 | ~~Update `GIT_GUIDE.md` to match this plan~~ **Done** (2026-12-09): personal branches, each member merges their own branch into `main` (no pull requests), task IDs, file ownership | All three | — |
 | OD-06 | ~~Which network for the tests (home Wi-Fi, university Wi-Fi, phone hotspot)?~~ **Decided** (2026-12-09): we work from three homes, so each member's home Wi-Fi with their own phone as the partner device; all laptops on Linux (§5.3) | All three, in kickoff | — |
 | OD-09 | Does the TA accept a phone (or Tailscale `100.x` IPs) as the partner machine for tests 2, 4, whoami remote and 5432 refused? | TA | Yes: a phone on the same Wi-Fi behaves exactly like a partner laptop |
