@@ -283,13 +283,13 @@ This step unblocks everyone. A9, G9 and Z9 are merged to `main` as soon as they 
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
 | VMs ready on every laptop | All | `git pull`; follow SRS §7.11–7.14 on your own VMs (network, PostgreSQL, backend, Nginx); open `http://192.168.20.10`; say "VMs ready" in the chat | A9, Z9, G10, A10 | |
-| G11 | Zainab | `auth.js`, route guard, `App.vue` nav bar, `LoginView.vue`, `RegisterView.vue` | G9 | |
+| G11 | Zainab | `auth.js`, route guard, `App.vue` nav bar, `LoginView.vue`, `RegisterView.vue` | G9 |✅|
 
 ### P2 Step 4 — Features through the proxy (Session 2)
 
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
-| G12 | Zainab | `ChangePasswordView.vue`; dev evidence (relative requests, HttpOnly cookie, empty `localStorage`, `grep` of `dist/`); merge | G11 | |
+| G12 | Zainab | `ChangePasswordView.vue`; dev evidence (relative requests, HttpOnly cookie, empty `localStorage`, `grep` of `dist/`); merge | G11 |✅|
 | Z11 | Zoha | `SiteFormView.vue` (create: name, slug, origin URL, secret; edit: name + settings); merge | Z10 | |
 | A11 | Ali | `/whoami` + `x_real_ip`, `x_forwarded_for`, log line; `StatusView.vue`; evidence from the host + **another laptop** through port 8080; merge | A10, G10 |✅|
 
