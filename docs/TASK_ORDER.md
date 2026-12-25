@@ -297,7 +297,7 @@ This step unblocks everyone. A9, G9 and Z9 are merged to `main` as soon as they 
 
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
-| Z12 | Zoha | `AdminView.vue` (all users, all sites); merge | G11, Z11 | |
+| Z12 | Zoha | `AdminView.vue` (all users, all sites); merge | G11, Z11 |✅|
 
 > ### ⏸ **PHASE 2 HALFWAY MARK — end of Session 2**
 > All of these must be true. Check them together on a call before the break:
