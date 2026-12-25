@@ -1,6 +1,6 @@
 ## Part 1: Lab network and web server (Ali Zafar Awan, BSCS25042)
 
-This part covers the network between the two VMs, how they find each other, Nginx on VM1, how other devices reach the app, and questions Q1, Q2 and Q4. Everything here was tested on my laptop, which is our deployment host. Evidence paths are relative to `report/phase2/`.
+This part covers the network between the two VMs, how they find each other, Nginx on VM1, how other devices reach the app, and questions Q1, Q2 and Q4. Both VMs ran on my laptop, which is our deployment host. Text evidence is given as a path inside `report/phase2/`.
 
 ### 1.1 The lab network
 
@@ -15,27 +15,39 @@ Each VM has two network adapters:
 
 The host-only network exists only inside my laptop. Its DHCP server is off, because the VMs use fixed addresses. If DHCP gave out the addresses, VM2 could get a new IP one day and Nginx would no longer find it.
 
-**Evidence:**
+![Host-only network vboxnet0 with DHCP disabled](../evidence/02-addressing/T45-host-only-network-dhcp-off.png)
 
-- `evidence/02-addressing/T45-host-only-network-dhcp-off.png`: the network is `192.168.20.1/24` and DHCP is disabled.
-- `evidence/02-addressing/T45-vm1-adapters.png` and `T45-vm2-adapters.png`: both adapters on each VM.
+*T-45: the host-only network is 192.168.20.1/24 and its DHCP server is disabled.*
+
+![VirtualBox settings of VM1](../evidence/02-addressing/T45-vm1-adapters.png)
+
+![VirtualBox settings of VM2](../evidence/02-addressing/T45-vm2-adapters.png)
+
+*T-45: VM1 and VM2 each have a NAT adapter and a host-only adapter.*
+
+**Text evidence:** `evidence/02-addressing/T45-virtualbox-settings.txt`
 
 ### 1.2 Addresses
 
-| Machine | Hostname | Lab IP | MAC of lab adapter | Default gateway | Role |
+| Machine | Hostname | Lab IP / mask | Gateway on the lab network | MAC of lab adapter | Role |
 |---|---|---|---|---|---|
-| My laptop | (own) | `192.168.20.1/24` | `0a:00:27:00:00:00` | home Wi-Fi router | Browser, curl, ssh |
-| VM1 | `bscs25020-web` | `192.168.20.10/24` | `08:00:27:c7:ed:33` | `10.0.2.2` (NAT adapter) | Nginx and frontend |
-| VM2 | `bscs25020-api` | `192.168.20.20/24` | `08:00:27:c3:a7:dc` | `10.0.2.2` (NAT adapter) | Backend and PostgreSQL |
+| My laptop | (own) | `192.168.20.1/24` | none (on-link) | `0a:00:27:00:00:00` | Browser, curl, ssh |
+| VM1 | `bscs25020-web` | `192.168.20.10/24` | none (on-link) | `08:00:27:c7:ed:33` | Nginx and frontend |
+| VM2 | `bscs25020-api` | `192.168.20.20/24` | none (on-link) | `08:00:27:c3:a7:dc` | Backend and PostgreSQL |
 
-The lab IPs are set with netplan. The files, `deploy/netplan/60-lab-web.yaml` and `60-lab-api.yaml`, give `enp0s8` a fixed address and no gateway.
+The lab IPs are set with netplan. The files, `deploy/netplan/60-lab-web.yaml` and `60-lab-api.yaml`, give `enp0s8` a fixed address and no gateway. The default gateway of both VMs is `10.0.2.2`, on the NAT adapter. My laptop's is the home Wi-Fi router.
 
 Both VMs show the same address, `10.0.2.15`, on the NAT adapter. That isn't a clash, because VirtualBox gives each VM its own private NAT network.
 
-**Evidence:**
+![Hostname, addresses and routes on VM1](../evidence/02-addressing/T46-vm1-addresses-routes.png)
 
-- `evidence/02-addressing/T46-vm1-addresses-routes.png` and `T46-vm2-addresses-routes.png`: hostname, IPs, MACs and routes.
-- `evidence/02-addressing/T46-host-vboxnet0.txt`: the laptop's side.
+*T-46: hostname, IPs, MACs and routes on VM1.*
+
+![Hostname, addresses and routes on VM2](../evidence/02-addressing/T46-vm2-addresses-routes.png)
+
+*T-46: the same on VM2.*
+
+**Text evidence:** `evidence/02-addressing/T46-host-vboxnet0.txt` (the laptop's side)
 
 ### 1.3 Routes and connectivity
 
@@ -53,7 +65,15 @@ The last line is the lab network. It has no `via`, so VM1 sends to VM2 directly.
 
 VM1 and VM2 can ping each other, and my laptop can ping both, all with 0% packet loss. After the ping, `ip neigh` on VM1 shows VM2's MAC address. VM1 learned it with ARP: it asked the lab network who has `192.168.20.20`, and VM2 answered.
 
-**Evidence:** `evidence/03-connectivity/T47-vm1-ping-vm2.png`, `T47-vm2-ping-vm1.png`, `T47-host-ping-both-vms.txt`
+![VM1 pings VM2, then ip neigh](../evidence/03-connectivity/T47-vm1-ping-vm2.png)
+
+*T-47: VM1 pings VM2, and `ip neigh` shows VM2's MAC address.*
+
+![VM2 pings VM1, then ip neigh](../evidence/03-connectivity/T47-vm2-ping-vm1.png)
+
+*T-47: VM2 pings VM1.*
+
+**Text evidence:** `evidence/03-connectivity/T47-host-ping-both-vms.txt`
 
 ### 1.4 Names
 
@@ -65,7 +85,9 @@ Nginx reaches the backend by name, not by IP. The name is one line in `/etc/host
 
 If VM2's address ever changes, this line is the only thing to change on VM1, followed by an Nginx reload. The Nginx config stays the same. Nginx looks the name up when it starts, so the line must be there first. Without it, `nginx -t` fails with "host not found in upstream".
 
-**Evidence:** `evidence/04-name-resolution/T48-vm1-name-resolution.png`: the hosts file, the lookup, a ping by name and the `nsswitch.conf` line.
+![Hosts file, lookup and ping by name on VM1](../evidence/04-name-resolution/T48-vm1-name-resolution.png)
+
+*T-48: the hosts file, the lookup, a ping by name and the `nsswitch.conf` line on VM1.*
 
 ### 1.5 Nginx on VM1
 
@@ -93,13 +115,23 @@ server {
 
 Nginx is enabled in systemd, so it starts when VM1 boots. Before the backend was running, `/api/` requests got 502 Bad Gateway, which means the server behind the proxy didn't answer.
 
-**Evidence:**
+![nginx -t passes on VM1](../evidence/05-services/T52-vm1-nginx-test.png)
 
-- `evidence/05-services/T52-vm1-nginx-test.png`: the config test passes.
-- `evidence/05-services/T52-vm1-nginx.png`: the service is enabled and running, with the config.
-- `evidence/05-services/T52-vm1-listening-sockets.png`: Nginx listens on `0.0.0.0:80`.
-- `evidence/05-services/T52-host-curl-and-port-forward.txt`: `/` and `/sites` both return 200.
-- `evidence/05-services/T49-vm1-to-vm2-ports.png`: from VM1, port 8000 on VM2 is open and port 5432 is refused.
+*T-52: the config test passes.*
+
+![Nginx service status and config on VM1](../evidence/05-services/T52-vm1-nginx.png)
+
+*T-52: Nginx is enabled and running, with our config.*
+
+![Listening sockets on VM1](../evidence/05-services/T52-vm1-listening-sockets.png)
+
+*T-52: Nginx listens on 0.0.0.0:80.*
+
+![VM1 tries ports 5432 and 8000 on VM2](../evidence/05-services/T49-vm1-to-vm2-ports.png)
+
+*T-49: from VM1, port 8000 on VM2 is open and port 5432 is refused.*
+
+**Text evidence:** `evidence/05-services/T52-host-curl-and-port-forward.txt` (`/` and `/sites` both return 200)
 
 ### 1.6 One request, two TCP connections
 
@@ -127,7 +159,15 @@ whoami client=192.168.20.10 x-real-ip=192.168.20.1
 
 The local/remote verdict still uses only the address of the TCP connection. A header is just text, so anyone who can reach the backend directly could send a false one.
 
-**Evidence:** `evidence/07-client-ip/T55-whoami-through-vm1.txt`, `T55-vm2-log-client-ip.png`, `T55-host-status-page-through-vm1.png`
+![Status page opened through VM1](../evidence/07-client-ip/T55-host-status-page-through-vm1.png)
+
+*T-55: the Status page through VM1. The client IP is VM1, and X-Real-IP is my laptop.*
+
+![Backend log on VM2](../evidence/07-client-ip/T55-vm2-log-client-ip.png)
+
+*T-55: the backend log on VM2 shows both addresses.*
+
+**Text evidence:** `evidence/07-client-ip/T55-whoami-through-vm1.txt`
 
 ### 1.7 Opening the app from another device
 
@@ -144,15 +184,35 @@ So from outside, the only way in is through Nginx.
 
 The Status page showed my phone's own address, `192.168.100.132`, as X-Real-IP. When I opened port 8080 on the laptop itself with `127.0.0.1`, it showed `10.0.2.2`, the VirtualBox NAT gateway. We had expected `10.0.2.2` for every device, so we corrected our plan after this test.
 
-**Evidence:** `evidence/09-remote-clients/T56-phone-status-page.png`, `T56-phone-8000-refused.png` (the page shows only the laptop's IP; the port I opened was 8000), `T56-vm2-log-phone-request.png`
+![Status page on my phone](../evidence/09-remote-clients/T56-phone-status-page.png)
+
+*T-56: the Status page on my phone, with the phone's address as X-Real-IP.*
+
+![Port 8000 refused on my phone](../evidence/09-remote-clients/T56-phone-8000-refused.png)
+
+*T-56: connection refused on my phone. The page shows only the laptop's IP; the port I opened was 8000.*
+
+![Backend log with the phone's address](../evidence/09-remote-clients/T56-vm2-log-phone-request.png)
+
+*T-56: the backend log on VM2 with my phone's address.*
 
 ### 1.8 Testing the setup guide
 
 The README explains how to build both VMs from zero. To check it, we followed section 6 on two new, empty VMs on my laptop. Every step worked, and the smoke test through VM1 passed 14 of 14 checks. Some steps were done by script instead of by hand, and we didn't test the guide on Windows.
 
-**Evidence:** `evidence/06-integration/T59-readme-on-fresh-vms.md`, `T59-fresh-vm1.png`, `T59-fresh-vm2.png`, `T59-fresh-vms-status-page.png`
+![Checks on the new VM1](../evidence/06-integration/T59-fresh-vm1.png)
 
-### 1.9 Final check (A13)
+![Checks on the new VM2](../evidence/06-integration/T59-fresh-vm2.png)
+
+*T-59: the two new VMs after following the README.*
+
+![Status page served by the new VMs](../evidence/06-integration/T59-fresh-vms-status-page.png)
+
+*T-59: the Status page on the new VMs.*
+
+**Text evidence:** `evidence/06-integration/T59-readme-on-fresh-vms.md`
+
+### 1.9 Final check
 
 We ran the final check on the finished version. The smoke test, `scripts/smoke.sh`, sends 14 requests and checks the status code of each one.
 
@@ -163,16 +223,27 @@ We ran the final check on the finished version. The smoke test, `scripts/smoke.s
 | Health check through VM1 | `http://192.168.20.10/api/v1/health` | `bscs25020-api`, `192.168.20.20`, `database: true` |
 | Services after both VMs were started again | - | Nginx, the backend and PostgreSQL all came up by themselves |
 
-Zainab's laptop was not on my Wi-Fi. It reached mine over Tailscale, a private network between our devices, and `100.77.79.20` is my laptop's address there. From there the request took the same way in as my phone's: port 8080, then Nginx on VM1. The Status page showed `100.88.228.114`, the Tailscale address of Zainab's laptop, as X-Real-IP. Ports 8000 and 5432 could not be reached from it.
+We tested from two other devices: my phone (1.7) and Zainab's laptop. That laptop was not on my Wi-Fi. It reached mine over Tailscale, a private network between our devices, and `100.77.79.20` is my laptop's address there. Its requests came in the same way as my phone's: port 8080, then Nginx on VM1. The Status page showed `100.88.228.114`, the Tailscale address of Zainab's laptop, as X-Real-IP. Ports 8000 and 5432 could not be reached from it.
 
-The remote tests were done from my phone and from Zainab's laptop.
+![Smoke test on Zainab's laptop, 14 passed](../evidence/09-remote-clients/T58-smoke-laptop.png)
 
-**Evidence:**
+*T-58: the smoke test from Zainab's laptop.*
 
-- `evidence/06-integration/T58-smoke-host-through-vm1.txt` and `evidence/09-remote-clients/T58-smoke-laptop.png`: both smoke tests.
-- `evidence/06-integration/T54-health-through-vm1.txt`: the health check.
-- `evidence/08-reboot/T57-vm1-services-after-start.png` and `T57-vm2-services-after-start.png`: the services are enabled and active.
-- `evidence/09-remote-clients/T56-laptop-status-page.png` and `T56-laptop-ports-refused.png`: Zainab's laptop.
+![Status page on Zainab's laptop](../evidence/09-remote-clients/T56-laptop-status-page.png)
+
+*T-56: the Status page on Zainab's laptop.*
+
+![Ports 8000 and 5432 tried from Zainab's laptop](../evidence/09-remote-clients/T56-laptop-ports-refused.png)
+
+*T-56: from Zainab's laptop, port 8000 timed out after 5 seconds and port 5432 could not connect.*
+
+![Nginx enabled and active on VM1](../evidence/08-reboot/T57-vm1-services-after-start.png)
+
+![Backend and PostgreSQL enabled and active on VM2](../evidence/08-reboot/T57-vm2-services-after-start.png)
+
+*T-57: the services are enabled and active on both VMs.*
+
+**Text evidence:** `evidence/06-integration/T58-smoke-host-through-vm1.txt` and `evidence/06-integration/T54-health-through-vm1.txt`
 
 ### 1.10 Known limits
 
@@ -220,6 +291,10 @@ With our own DNS server for the lab:
 
 For two VMs and one name, the hosts file is enough.
 
+![DNS server used by VM1](../evidence/04-name-resolution/T48-vm1-dns-server.png)
+
+*T-48: VM1's DNS server is 10.0.2.3, on the NAT adapter.*
+
 ### 1.13 Q4: Why does the backend see VM1 as the client?
 
 *Through Nginx, the backend sees 192.168.XX.10 as the client instead of your laptop. Why, and which header carries the real client IP?*
@@ -237,4 +312,4 @@ Nginx also sends `X-Forwarded-For`. This one is a list, and each proxy adds the 
 | `X-Real-IP: 9.9.9.9` | `192.168.20.1` (my false address was replaced) |
 | `X-Forwarded-For: 9.9.9.9` | `9.9.9.9, 192.168.20.1` (my false address is still there) |
 
-**Evidence:** `evidence/07-client-ip/T55-fake-headers.txt`
+**Text evidence:** `evidence/07-client-ip/T55-fake-headers.txt`
