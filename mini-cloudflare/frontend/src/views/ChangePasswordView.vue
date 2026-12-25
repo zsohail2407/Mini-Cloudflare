@@ -4,12 +4,17 @@ import { apiPost } from '../api.js'
 
 const oldPassword = ref('')
 const newPassword = ref('')
+const confirm = ref('')
 const error = ref('')
 const message = ref('')
 
 async function onSubmit() {
   error.value = ''
   message.value = ''
+  if (newPassword.value !== confirm.value) {
+    error.value = 'Passwords do not match'
+    return
+  }
   try {
     await apiPost('/auth/change-password', {
       old_password: oldPassword.value,
@@ -18,6 +23,7 @@ async function onSubmit() {
     message.value = 'Password changed'
     oldPassword.value = ''
     newPassword.value = ''
+    confirm.value = ''
   } catch (e) {
     error.value = e.message
   }
@@ -32,6 +38,9 @@ async function onSubmit() {
 
     <label>New password (8 or more characters)</label>
     <input v-model="newPassword" type="password" required />
+
+    <label>Confirm new password</label>
+    <input v-model="confirm" type="password" required />
 
     <button type="submit">Change password</button>
   </form>
