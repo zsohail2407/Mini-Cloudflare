@@ -1,0 +1,4 @@
+Date: 2026-12-25 20:58
+
+$ curl http://192.168.20.10/api/v1/health
+{"ok":true,"data":{"hostname":"bscs25020-api","ip":"192.168.20.20","database":true}}

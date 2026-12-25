@@ -154,7 +154,25 @@ The README explains how to build both VMs from zero. To check it, we followed se
 
 ### 1.9 Final check (A13)
 
-TODO after G13: smoke test through VM1 on the final version, both VMs after a reboot, and the test from another laptop.
+We ran the final check on the finished version. The smoke test, `scripts/smoke.sh`, sends 14 requests and checks the status code of each one.
+
+| Test | Address used | Result |
+|---|---|---|
+| Smoke test from my laptop | `http://192.168.20.10` | 14 of 14 passed |
+| Smoke test from Zainab's laptop | `http://100.77.79.20:8080` | 14 of 14 passed |
+| Health check through VM1 | `http://192.168.20.10/api/v1/health` | `bscs25020-api`, `192.168.20.20`, `database: true` |
+| Services after both VMs were started again | - | Nginx, the backend and PostgreSQL all came up by themselves |
+
+Zainab's laptop was not on my Wi-Fi. It reached mine over Tailscale, a private network between our devices, and `100.77.79.20` is my laptop's address there. From there the request took the same way in as my phone's: port 8080, then Nginx on VM1. The Status page showed `100.88.228.114`, the Tailscale address of Zainab's laptop, as X-Real-IP. Ports 8000 and 5432 could not be reached from it.
+
+The remote tests were done from my phone and from Zainab's laptop.
+
+**Evidence:**
+
+- `evidence/06-integration/T58-smoke-host-through-vm1.txt` and `evidence/09-remote-clients/T58-smoke-laptop.png`: both smoke tests.
+- `evidence/06-integration/T54-health-through-vm1.txt`: the health check.
+- `evidence/08-reboot/T57-vm1-services-after-start.png` and `T57-vm2-services-after-start.png`: the services are enabled and active.
+- `evidence/09-remote-clients/T56-laptop-status-page.png` and `T56-laptop-ports-refused.png`: Zainab's laptop.
 
 ### 1.10 Known limits
 
