@@ -276,7 +276,7 @@ This step unblocks everyone. A9, G9 and Z9 are merged to `main` as soon as they 
 |---|---|---|---|---|
 | G10 | Zainab | Backend on VM2: `deploy/systemd/minicf-api.service`, `git archive` copy, venv, VM2 `.env`, seed, service enabled; merge | A9, Z9, G9 | ✅ |
 | A10 | Ali | Nginx on VM1: `deploy/nginx/lab.conf` (the PDF's config), first build in `/var/www/app`; merge | A9, G9 | ✅ |
-| Z10 | Zoha | `SitesView.vue` (records table, delete, edit link, "show all" for admins) | G9 | |
+| Z10 | Zoha | `SitesView.vue` (records table, delete, edit link, "show all" for admins) | G9 | ✅ |
 
 ### P2 Step 3 — Everyone's own VMs + auth pages (Session 2)
 
@@ -290,7 +290,7 @@ This step unblocks everyone. A9, G9 and Z9 are merged to `main` as soon as they 
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
 | G12 | Zainab | `ChangePasswordView.vue`; dev evidence (relative requests, HttpOnly cookie, empty `localStorage`, `grep` of `dist/`); merge | G11 |✅|
-| Z11 | Zoha | `SiteFormView.vue` (create: name, slug, origin URL, secret; edit: name + settings); merge | Z10 | |
+| Z11 | Zoha | `SiteFormView.vue` (create: name, slug, origin URL, secret; edit: name + settings); merge | Z10 | ✅ |
 | A11 | Ali | `/whoami` + `x_real_ip`, `x_forwarded_for`, log line; `StatusView.vue`; evidence from the host + **another laptop** through port 8080; merge | A10, G10 |✅|
 
 ### P2 Step 5 — Admin page (Session 2)
