@@ -812,4 +812,4 @@ At the time of writing, git shortlog -sn main shows commits from all three of us
 
 - Ali Zafar Awan: 38
 - Zainab Tariq: 31
-- Zoha: 26 (16 under the Git name zsohail2407 and 10 under zoha)
+- Zoha: 28 (16 under the Git name zsohail2407 and 12 under zoha)
