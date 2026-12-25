@@ -22,6 +22,7 @@ async function onSubmit() {
 
 <template>
   <h2>Login</h2>
+  <p v-if="route.query.created" class="success">Account created</p>
   <form @submit.prevent="onSubmit">
     <label>Email</label>
     <input v-model="email" type="email" required />

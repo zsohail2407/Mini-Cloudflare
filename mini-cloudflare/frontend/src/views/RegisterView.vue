@@ -6,13 +6,21 @@ import { apiPost } from '../api.js'
 const router = useRouter()
 const email = ref('')
 const password = ref('')
+const confirm = ref('')
 const error = ref('')
 
-async function onSubmit() {
+async function onSubmit() 
+{
   error.value = ''
-  try {
+  if (password.value !== confirm.value) 
+  {
+    error.value = 'Passwords do not match'
+    return
+  }
+  try 
+  {
     await apiPost('/auth/register', { email: email.value, password: password.value })
-    router.push('/login')
+    router.push('/login?created=1')
   } catch (e) {
     error.value = e.message
   }
@@ -27,6 +35,9 @@ async function onSubmit() {
 
     <label>Password (8 or more characters)</label>
     <input v-model="password" type="password" required />
+
+    <label>Confirm password</label>
+    <input v-model="confirm" type="password" required />
 
     <button type="submit">Register</button>
   </form>
