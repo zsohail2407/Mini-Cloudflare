@@ -12,7 +12,7 @@ Group 23 · CN Project 01, Phase 1 · Timeline: **1 day, 4 sessions** · No Grou
 
 Full task details (what, estimate, "done when") are in [SRS §11.1 Task list per member](SRS.md#111-task-list-per-member). Dependencies with reasons are in [SRS §11.2](SRS.md#112-task-dependencies).
 
-**Where files go:** everything we submit (code, scripts, report, README) lives in the **`mini-cloudflare/`** folder. Paths below like `sockets/server.py` or `report/parts/ali.md` are inside it. Planning docs (`docs/`, `GIT_GUIDE.md`) stay at the top and are not submitted. See [SRS §9.2](SRS.md#92-folder-and-file-structure).
+**Where files go:** everything we submit (code, scripts, report, README) lives in the **`mini-cloudflare/`** folder. Paths below like `sockets/server.py` or `report/phase1/parts/ali.md` are inside it. Planning docs (`docs/`, `GIT_GUIDE.md`) stay at the top and are not submitted. See [SRS §9.2](SRS.md#92-folder-and-file-structure).
 
 ## How to read this file
 
@@ -20,9 +20,9 @@ Go through the steps from top to bottom. Tasks in the same step can be done at t
 
 **Legend:** ✅ = done · 🔄 = must be redone or re-tested · empty = not done yet
 
-**Before the day (everyone):** install Python 3.12+, Git, VS Code, PostgreSQL 16+ and curl (plus Git Bash on Windows), get repo access (Zoha adds Ali and Zainab as collaborators), and create your personal branch (`ali`, `zainab` or `zoha`). **Zoha and Zainab:** also set up your phone as the partner device (Termux or a-Shell, `client.py` copied, laptop can `ping` it): [SRS §5.3](SRS.md#53-network-setup-and-ip-record). Steps: [GIT_GUIDE.md](../GIT_GUIDE.md) → One-time setup.
+**Before the day (everyone):** install Python 3.12+, Git, VS Code, PostgreSQL 16+ and curl (plus Git Bash on Windows), get repo access (Zoha adds Ali and Zainab as collaborators), and create your personal branch (`ali`, `zainab` or `zoha`). **Zoha and Zainab:** also set up your phone as the partner device (Termux or a-Shell, `client.py` copied, laptop can `ping` it): [SRS §5.3](SRS.md#53-network-setup-and-ip-record). Steps: [GIT_GUIDE.md](GIT_GUIDE.md) → One-time setup.
 
-**Git in one line:** work on your own branch → when a task works, merge `main` into your branch and test → merge your branch into `main` and push (say "merging" / "merged" in the chat, one person at a time) → everyone merges `main` into their branch. Steps: [GIT_GUIDE.md](../GIT_GUIDE.md). Never commit `.env`. All project files are text (no Packet Tracer `.pkt` files), so each file has one owner. Ali owns `main.py`, the one file where all parts are combined.
+**Git in one line:** work on your own branch → when a task works, merge `main` into your branch and test → merge your branch into `main` and push (say "merging" / "merged" in the chat, one person at a time) → everyone merges `main` into their branch. Steps: [GIT_GUIDE.md](GIT_GUIDE.md). Never commit `.env`. All project files are text (no Packet Tracer `.pkt` files), so each file has one owner. Ali owns `main.py`, the one file where all parts are combined.
 
 **We work from three homes.** Code is shared through GitHub. Do the kickoff, the halfway check, Z7 and the rehearsal together on a call (Meet or Discord, with screen sharing). Two-device tests use your **own phone** on your home Wi-Fi as the partner device, so nobody waits for a teammate's laptop.
 
@@ -96,7 +96,7 @@ While waiting, Zainab reads PDF §3.2, 3.5 and 3.6, and drafts `routers/sites.py
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
 | G5 | Zainab | `routers/admin.py` + `routers/health.py`; merge to `main` | G4 |✅|
-| Z6 | Zoha | `report/evidence/` with 7 subfolders; `README.md`, tested in a fresh clone | A4, Z5 | ✅ |
+| Z6 | Zoha | `report/phase1/evidence/` with 7 subfolders; `README.md`, tested in a fresh clone | A4, Z5 | ✅ |
 
 ### Step 8 — Integrate & collect evidence (Session 3)
 
@@ -116,9 +116,9 @@ While waiting, Zainab reads PDF §3.2, 3.5 and 3.6, and drafts `routers/sites.py
 
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
-| A8 | Ali | `report/parts/ali.md` (auth, JWT, cookie, weaknesses); viva prep | A7 | ✅ |
-| G8 | Zainab | `report/parts/zainab.md` (DB link, encryption, status codes, Q5); viva prep | G7 | |
-| Z8 | Zoha | `report/parts/zoha.md` (sockets, whoami, Q1–Q4, Git history); then join all parts into `report/report.md` | Z7 to start; A8 and G8 before the join | ✅ |
+| A8 | Ali | `report/phase1/parts/ali.md` (auth, JWT, cookie, weaknesses); viva prep | A7 | ✅ |
+| G8 | Zainab | `report/phase1/parts/zainab.md` (DB link, encryption, status codes, Q5); viva prep | G7 | ✅ |
+| Z8 | Zoha | `report/phase1/parts/zoha.md` (sockets, whoami, Q1–Q4, Git history); then join all parts into `report/phase1/report.md` | Z7 to start; A8 and G8 before the join | ✅ |
 
 ### Step 11 — Final rehearsal (Session 4, last 30 minutes)
 
@@ -173,7 +173,7 @@ While waiting, Zainab reads PDF §3.2, 3.5 and 3.6, and drafts `routers/sites.py
 | 7 | Z7 Smoke test on `main` + evidence check | 3 | **A7** |
 | 8 | Z8 Report part, join report, rehearsal | 4 | **A8**, **G8** (for the join) |
 
-**You also help:** file teammates' evidence in `report/evidence/`; help whoever is behind at the halfway mark.
+**You also help:** file teammates' evidence in `report/phase1/evidence/`; help whoever is behind at the halfway mark.
 
 ---
 
@@ -265,17 +265,17 @@ This step unblocks everyone. A9, G9 and Z9 are merged to `main` as soon as they 
 
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
-| P2 Kickoff | All | 15 min on a call: agree interfaces I-11 to I-18 ([SRS §11.4](SRS.md#114-phase-2-roles-and-interfaces-phase-2)); confirm both VMs are installed on every laptop, the deployment host (OD-11) and each member's remote client (OD-17) | Nothing | |
-| A9 | Ali | Lab network guide: host-only network (DHCP off), adapters, `deploy/netplan/*.yaml`, VM1 `/etc/hosts`, SSH, port forward 8080 → VM1:80; merge at once | Nothing | |
-| G9 | Zainab | Vite + Vue skeleton, `vite.config.js` proxy, `api.js`, `router.js` with stub views for every owner; `gunicorn` in `requirements.txt`; merge at once | Nothing | |
-| Z9 | Zoha | PostgreSQL on VM2: user + DB, `listen_addresses = 'localhost'`, `deploy/postgres/pg_hba.conf`; merge | Nothing | |
+| P2 Kickoff | All | 15 min on a call: agree interfaces I-11 to I-18 ([SRS §11.4](SRS.md#114-phase-2-roles-and-interfaces-phase-2)); confirm both VMs are installed on every laptop, the deployment host (OD-11) and each member's remote client (OD-17) | Nothing | ✅ |
+| A9 | Ali | Lab network guide: host-only network (DHCP off), adapters, `deploy/netplan/*.yaml`, VM1 `/etc/hosts`, SSH, port forward 8080 → VM1:80; merge at once | Nothing | ✅ |
+| G9 | Zainab | Vite + Vue skeleton, `vite.config.js` proxy, `api.js`, `router.js` with stub views for every owner; `gunicorn` in `requirements.txt`; merge at once | Nothing | ✅ |
+| Z9 | Zoha | PostgreSQL on VM2: user + DB, `listen_addresses = 'localhost'`, `deploy/postgres/pg_hba.conf`; merge | Nothing | ✅ |
 
 ### P2 Step 2 — Services on the VMs (Session 1)
 
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
-| G10 | Zainab | Backend on VM2: `deploy/systemd/minicf-api.service`, `git archive` copy, venv, VM2 `.env`, seed, service enabled; merge | A9, Z9, G9 | |
-| A10 | Ali | Nginx on VM1: `deploy/nginx/lab.conf` (the PDF's config), first build in `/var/www/app`; merge | A9, G9 | |
+| G10 | Zainab | Backend on VM2: `deploy/systemd/minicf-api.service`, `git archive` copy, venv, VM2 `.env`, seed, service enabled; merge | A9, Z9, G9 | ✅ |
+| A10 | Ali | Nginx on VM1: `deploy/nginx/lab.conf` (the PDF's config), first build in `/var/www/app`; merge | A9, G9 | ✅ |
 | Z10 | Zoha | `SitesView.vue` (records table, delete, edit link, "show all" for admins) | G9 | |
 
 ### P2 Step 3 — Everyone's own VMs + auth pages (Session 2)
@@ -283,15 +283,15 @@ This step unblocks everyone. A9, G9 and Z9 are merged to `main` as soon as they 
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
 | VMs ready on every laptop | All | `git pull`; follow SRS §7.11–7.14 on your own VMs (network, PostgreSQL, backend, Nginx); open `http://192.168.20.10`; say "VMs ready" in the chat | A9, Z9, G10, A10 | |
-| G11 | Zainab | `auth.js`, route guard, `App.vue` nav bar, `LoginView.vue`, `RegisterView.vue` | G9 | |
+| G11 | Zainab | `auth.js`, route guard, `App.vue` nav bar, `LoginView.vue`, `RegisterView.vue` | G9 |✅|
 
 ### P2 Step 4 — Features through the proxy (Session 2)
 
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
-| G12 | Zainab | `ChangePasswordView.vue`; dev evidence (relative requests, HttpOnly cookie, empty `localStorage`, `grep` of `dist/`); merge | G11 | |
+| G12 | Zainab | `ChangePasswordView.vue`; dev evidence (relative requests, HttpOnly cookie, empty `localStorage`, `grep` of `dist/`); merge | G11 |✅|
 | Z11 | Zoha | `SiteFormView.vue` (create: name, slug, origin URL, secret; edit: name + settings); merge | Z10 | |
-| A11 | Ali | `/whoami` + `x_real_ip`, `x_forwarded_for`, log line; `StatusView.vue`; evidence from the host + **another laptop** through port 8080; merge | A10, G10 | |
+| A11 | Ali | `/whoami` + `x_real_ip`, `x_forwarded_for`, log line; `StatusView.vue`; evidence from the host + **another laptop** through port 8080; merge | A10, G10 |✅|
 
 ### P2 Step 5 — Admin page (Session 2)
 
@@ -317,7 +317,7 @@ This step unblocks everyone. A9, G9 and Z9 are merged to `main` as soon as they 
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
 | Z13 | Zoha | DB evidence on VM2 (psql ciphertext vs browser, `$2b$`, health true/false with PostgreSQL stopped, `ss`, `pg_hba.conf`, 5432 refused from VM1); browser test through VM1; **own phone**: app works, 8000 + 5432 refused | G10, A10, Z11 | |
-| A12 | Ali | Network evidence (addressing table + MACs, `ip addr/route/neigh` on both VMs and the host, pings, `/etc/hosts`, `nsswitch.conf`, `ss` on VM1); `report/phase2/evidence/` with 10 folders; README "Deploy on two VMs" + "Test from a phone or another laptop" | A10 | |
+| A12 | Ali | Network evidence (addressing table + MACs, `ip addr/route/neigh` on both VMs and the host, pings, `/etc/hosts`, `nsswitch.conf`, `ss` on VM1); `report/phase2/evidence/` with 10 folders; README "Deploy on two VMs" + "Test from a phone or another laptop" | A10 | ✅ |
 
 ### P2 Step 7 — Final run on the deployment host (Session 3, on a call)
 

@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { session, loadMe } from './auth.js'
 
 import LoginView from './views/LoginView.vue'
 import RegisterView from './views/RegisterView.vue'
@@ -25,6 +26,19 @@ const routes = [
 const router = createRouter({
   history: createWebHistory(),
   routes: routes,
+})
+
+// Route guard: runs before every page change.
+router.beforeEach(async (to) => {
+  if (!session.checked) {
+    await loadMe()
+  }
+  if (to.meta.auth && !session.user) {
+    return '/login?next=' + to.path
+  }
+  if (to.meta.admin && session.user.role !== 'admin') {
+    return '/sites'
+  }
 })
 
 export default router

@@ -1,8 +1,9 @@
 """GET /whoami: client IP, server IP and local/remote verdict.
 
-Owner: Zoha (task Z4). Only the owner edits this file (SRS §9.3).
+Owner: Zoha (task Z4). Phase 2: Ali adds x_real_ip and x_forwarded_for (task A11).
 Write paths WITHOUT /api/v1: main.py adds that prefix when it includes this router.
 """
+import logging
 import socket
 
 from fastapi import APIRouter, Request
@@ -10,6 +11,8 @@ from fastapi import APIRouter, Request
 from ..config import SERVER_IP
 
 router = APIRouter(tags=["whoami"])
+
+log = logging.getLogger("uvicorn.error")
 
 
 def is_local(ip: str) -> bool:
@@ -33,5 +36,19 @@ def is_local(ip: str) -> bool:
 @router.get("/whoami")
 def whoami(request: Request):
     client_ip = request.client.host if request.client else "unknown"
+    # The verdict uses only the TCP address. Anyone can fake these two headers,
+    # so we show them but never trust them (FR-WHO-03).
     verdict = "local" if is_local(client_ip) else "remote"
-    return {"ok": True, "data": {"client_ip": client_ip, "server_ip": SERVER_IP, "verdict": verdict}}
+    x_real_ip = request.headers.get("x-real-ip")
+    x_forwarded_for = request.headers.get("x-forwarded-for")
+    log.info("whoami client=%s x-real-ip=%s", client_ip, x_real_ip)
+    return {
+        "ok": True,
+        "data": {
+            "client_ip": client_ip,
+            "server_ip": SERVER_IP,
+            "verdict": verdict,
+            "x_real_ip": x_real_ip,
+            "x_forwarded_for": x_forwarded_for,
+        },
+    }

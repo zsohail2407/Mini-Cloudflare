@@ -1,0 +1,11 @@
+# VM2 (bscs25020-api): static address on the lab (host-only) adapter.
+# Copy to /etc/netplan/60-lab.yaml, then:
+#   sudo chmod 600 /etc/netplan/60-lab.yaml && sudo netplan apply
+# Check the adapter name with "ip -br link" (enp0s3 = NAT, enp0s8 = host-only).
+network:
+  version: 2
+  ethernets:
+    enp0s8:
+      dhcp4: false
+      addresses: [192.168.20.20/24]
+      # no routes, no gateway: the lab network is on-link only

@@ -1,0 +1,27 @@
+$ ss -tln | grep 8080
+LISTEN 0      10                                    0.0.0.0:8080       0.0.0.0:*   
+
+$ curl -sI http://192.168.20.10/
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Thu, 24 Dec 2026 20:54:02 GMT
+Content-Type: text/html
+Content-Length: 399
+Last-Modified: Thu, 24 Dec 2026 20:48:41 GMT
+Connection: keep-alive
+ETag: "6b2d8529-18f"
+Accept-Ranges: bytes
+
+
+$ curl -sI http://192.168.20.10/sites
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Thu, 24 Dec 2026 20:54:02 GMT
+Content-Type: text/html
+Content-Length: 399
+Last-Modified: Thu, 24 Dec 2026 20:48:41 GMT
+Connection: keep-alive
+ETag: "6b2d8529-18f"
+Accept-Ranges: bytes
+
+

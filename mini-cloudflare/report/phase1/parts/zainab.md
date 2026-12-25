@@ -1,6 +1,6 @@
 # Zainab: database, encryption, sites and status codes
 
-all the evidence paths below are inside `report/evidence/`.
+all the evidence paths below are inside `report/phase1/evidence/`.
 
 ## 1. How the backend talks to the database
 Postgres on my laptop only listens on `127.0.0.1:5432`, so nothing outside this machine can connect to it. `config.py` grabs `DATABASE_URL` from `.env` using `python-dotenv`, which keeps the DB password out of the code and Git history.

@@ -1,6 +1,6 @@
 ## Part 1: Backend core and authentication (Ali Zafar Awan, BSCS25042)
 
-This part covers the backend setup, the REST format every route uses, the login flow, the JWT and the cookie that carries it, the final integration check on `main`, and the weaknesses we know about. Evidence paths are relative to `report/`.
+This part covers the backend setup, the REST format every route uses, the login flow, the JWT and the cookie that carries it, the final integration check on `main`, and the weaknesses we know about. Evidence paths are relative to `report/phase1/`.
 
 ### 1.1 Backend setup
 

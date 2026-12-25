@@ -1,0 +1,24 @@
+$ ping -c 3 192.168.20.10
+PING 192.168.20.10 (192.168.20.10) 56(84) bytes of data.
+64 bytes from 192.168.20.10: icmp_seq=1 ttl=64 time=0.188 ms
+64 bytes from 192.168.20.10: icmp_seq=2 ttl=64 time=0.308 ms
+64 bytes from 192.168.20.10: icmp_seq=3 ttl=64 time=0.125 ms
+
+--- 192.168.20.10 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2056ms
+rtt min/avg/max/mdev = 0.125/0.207/0.308/0.075 ms
+
+$ ping -c 3 192.168.20.20
+PING 192.168.20.20 (192.168.20.20) 56(84) bytes of data.
+64 bytes from 192.168.20.20: icmp_seq=1 ttl=64 time=0.440 ms
+64 bytes from 192.168.20.20: icmp_seq=2 ttl=64 time=0.446 ms
+64 bytes from 192.168.20.20: icmp_seq=3 ttl=64 time=0.329 ms
+
+--- 192.168.20.20 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2047ms
+rtt min/avg/max/mdev = 0.329/0.405/0.446/0.053 ms
+
+$ ip neigh show dev vboxnet0
+192.168.20.20 lladdr 08:00:27:c3:a7:dc DELAY 
+192.168.20.10 lladdr 08:00:27:c7:ed:33 DELAY 
+

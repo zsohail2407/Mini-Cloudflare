@@ -1,0 +1,31 @@
+$ VBoxManage list hostonlyifs | grep -E '^(Name|DHCP|IPAddress|NetworkMask|HardwareAddress|Status)'
+Name:            vboxnet0
+DHCP:            Disabled
+IPAddress:       192.168.20.1
+NetworkMask:     255.255.255.0
+HardwareAddress: 0a:00:27:00:00:00
+Status:          Up
+
+$ VBoxManage list dhcpservers | grep -E '^(NetworkName|Enabled)'
+NetworkName:    HostInterfaceNetworking-vboxnet0
+Enabled:        No
+
+$ VBoxManage showvminfo bscs25020-web --machinereadable | grep -E '^(name|memory|nic[12]|macaddress[12]|hostonlyadapter2|Forwarding.*)='
+name="bscs25020-web"
+memory=1024
+macaddress1="080027ACCA54"
+nic1="nat"
+Forwarding(0)="web,tcp,,8080,,80"
+hostonlyadapter2="vboxnet0"
+macaddress2="080027C7ED33"
+nic2="hostonly"
+
+$ VBoxManage showvminfo bscs25020-api --machinereadable | grep -E '^(name|memory|nic[12]|macaddress[12]|hostonlyadapter2|Forwarding.*)='
+name="bscs25020-api"
+memory=1536
+macaddress1="080027156A8F"
+nic1="nat"
+hostonlyadapter2="vboxnet0"
+macaddress2="080027C3A7DC"
+nic2="hostonly"
+
