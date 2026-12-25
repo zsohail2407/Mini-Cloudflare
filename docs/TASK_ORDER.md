@@ -331,7 +331,7 @@ This step unblocks everyone. A9, G9 and Z9 are merged to `main` as soon as they 
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
 | A14 | Ali | `report/phase2/parts/ali.md` (lab network, addressing, routing, names, NAT + port forwarding, Nginx, two TCP connections, remote clients, Q1, Q2, Q4); join all three into `report/phase2/report.md` | A13; G14 and Z14 before the join | |
-| G14 | Zainab | `report/phase2/parts/zainab.md` (frontend, `api.js`, cookie + `/auth/me`, Vite proxy vs Nginx, gunicorn, the systemd unit, Q5) | G13 | |
+| G14 | Zainab | `report/phase2/parts/zainab.md` (frontend, `api.js`, cookie + `/auth/me`, Vite proxy vs Nginx, gunicorn, the systemd unit, Q5) | G13 | ✅ |
 | Z14 | Zoha | `report/phase2/parts/zoha.md` (records pages, PostgreSQL on VM2, `listen_addresses` vs `pg_hba.conf`, scram-sha-256, Q3) | Z13 | |
 
 ### P2 Step 9 — Final rehearsal (Session 4, last 30 minutes)
