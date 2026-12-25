@@ -323,7 +323,7 @@ This step unblocks everyone. A9, G9 and Z9 are merged to `main` as soon as they 
 
 | Task | Who | What | Waits for | Status |
 |---|---|---|---|---|
-| G13 | Zainab | On Ali's laptop (the deployment host), Zainab leading on the call while Ali shares the screen: latest `main` on both VMs; browser on `http://192.168.20.10`; crash test + reboot of both VMs; **another laptop** (Zainab's own over Tailscale, or one on Ali's Wi-Fi); secrets check; admin 200/403/401 through VM1 | G12, Z12, A11, A12 | |
+| G13 | Zainab | On Ali's laptop (the deployment host), Zainab leading on the call while Ali shares the screen: latest `main` on both VMs; browser on `http://192.168.20.10`; crash test + reboot of both VMs; **another laptop** (Zainab's own over Tailscale, or one on Ali's Wi-Fi); secrets check; admin 200/403/401 through VM1 | G12, Z12, A11, A12 | ✅ |
 | A13 | Ali | With Zainab: `smoke.sh` through VM1 from the host and from another laptop; PDF §6 "Done when" + evidence table row by row; hostname in every screenshot. (Could: Option B if two members meet) | G13 | |
 
 ### P2 Step 8 — Report & viva prep (Session 4)
