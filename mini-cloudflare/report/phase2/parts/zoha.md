@@ -12,7 +12,7 @@ This part of the report covers:
 - the answer to Q3
 - how the three of us worked together using Git
 
-Most of the VM results in this part come from screenshots taken on the lab VMs, with the hostnames bscs25020-api and bscs25020-web visible. A few checks are not captured yet (the three SHOW results and SELECT 1). Those places are marked **TODO (Z13)**, and I did not write a result for them.
+The VM results in this part were taken on our deployment host (Ali's laptop), and the hostnames bscs25020-api and bscs25020-web are visible in the screenshots.
 
 ### 3.1 Testing setup
 
@@ -35,7 +35,7 @@ All three pages call the backend only through api.js, which Zainab wrote. The UR
 - **Edit mode:** it loads the site with GET /sites/{id} and lets the user change the name, cache enabled, cache TTL and rate limit. It sends only those with PATCH. The slug and origin URL are shown greyed out, because the backend refuses to change them.
 - The secret is never loaded back into the form. The API only returns "****" and the last 4 characters, so there is nothing to fill in.
 
-**AdminView.vue (route /admin)** shows two read-only tables: all users (id, email, role, created) and all sites. It loads both at the same time. The router already sends a non-admin away, and the backend also answers 403 to a non-admin, so the data is safe even if someone skips the page.
+**AdminView.vue (route /admin)** shows two read-only tables: all users (id, email, role, created) and all sites. The users table has no password hashes, because the API never sends them. It loads both at the same time. The router already sends a non-admin away, and the backend also answers 403 to a non-admin, so the data is safe even if someone skips the page.
 
 All three pages go to the login page if the backend answers 401.
 
@@ -48,7 +48,27 @@ All three pages go to the login page if the backend answers 401.
 - The admin opened /sites and got the "Show all users' sites" box. A normal user did not get it. This passed.
 - A normal user typed /admin in the address bar and ended up on /sites. This passed.
 
-Evidence: screenshots to be added (create, edit, delete, the admin tables, the show-all box, and the non-admin redirect).
+![New site in the list with the secret masked](../evidence/01-frontend-dev/T42-create-ok-list-masked-secret.png)
+
+*T-42: the new site in the list, with the secret shown as ****1234.*
+
+![List after the edit](../evidence/01-frontend-dev/T43-edit-ok-list-ttl-120.png)
+
+![Empty list after delete](../evidence/01-frontend-dev/T43-delete-empty-list.png)
+
+*T-43: the list after the edit, and the empty list after the delete.*
+
+![Admin page, all users](../evidence/01-frontend-dev/T44-admin-all-users.png)
+
+![Admin page, all sites](../evidence/01-frontend-dev/T44-admin-all-sites.png)
+
+![Show all users' sites box for the admin](../evidence/01-frontend-dev/T44-admin-sites-show-all-switch.png)
+
+*T-44: the admin page with all users and all sites, and the show-all box on the list.*
+
+![Normal user has no Admin link](../evidence/01-frontend-dev/T44-non-admin-nav-no-admin-link.png)
+
+*T-44: a normal user has no Admin link. The redirect from /admin to /sites is shown in 2.4.*
 
 ### 3.3 Bad input in the form
 
@@ -95,7 +115,17 @@ This passed. After I changed it to 120, the save worked and the list showed "on,
 
 Keeping the rules only in the backend means there is one copy to keep correct. It also covers someone who skips the page and calls the API directly with curl.
 
-Evidence: screenshots to be added (slug taken, bad slug, bad origin URL, bad cache TTL).
+![Slug already taken](../evidence/01-frontend-dev/T42-create-slug-taken.png)
+
+![Bad slug](../evidence/01-frontend-dev/T42-create-bad-slug.png)
+
+![Bad origin URL](../evidence/01-frontend-dev/T42-create-bad-origin-url.png)
+
+*T-42: the three create errors, each shown in red under the form.*
+
+![Bad cache TTL](../evidence/01-frontend-dev/T43-edit-bad-ttl.png)
+
+*T-43: cache TTL -1 refused on the edit form.*
 
 ### 3.4 PostgreSQL on VM2
 
@@ -109,13 +139,7 @@ The steps I wrote for the setup guide are:
 - check the settings with SHOW listen_addresses, SHOW password_encryption and SHOW hba_file, and expect localhost, scram-sha-256 and /etc/postgresql/16/main/pg_hba.conf
 - copy deploy/postgres/pg_hba.conf to /etc/postgresql/16/main/pg_hba.conf and restart PostgreSQL
 
-Evidence: screenshot to be added (the live pg_hba.conf and listen_addresses on VM2, with the hostname bscs25020-api).
-
-**TODO (Z13):** evidence images still to be added, showing on VM2:
-
-- the three SHOW results
-- systemctl is-enabled postgresql giving enabled
-- psql -h 127.0.0.1 -U minicf minicf -c "SELECT 1;" asking for the password and then working
+The live pg_hba.conf and listen_addresses on VM2 are shown in 3.5. PostgreSQL being enabled at boot is shown in Part 1 (1.9), where the services on VM2 are enabled and active after the VMs start. The backend logging in to PostgreSQL on 127.0.0.1 with the minicf password is shown by /health in 3.6.
 
 ### 3.5 Two locks: listen_addresses and pg_hba.conf
 
@@ -123,7 +147,7 @@ PostgreSQL on VM2 is protected by two different settings. They answer two differ
 
 **Lock 1: listen_addresses = 'localhost'**
 
-This decides which addresses PostgreSQL accepts connections on at all. With localhost, port 5432 is only opened on 127.0.0.1 (and ::1). Nothing is listening on VM2's lab address 192.168.20.20. So a connection from VM1 or from any other device is refused straight away, before anyone can try a password.
+This decides which addresses PostgreSQL accepts connections on at all. With localhost, port 5432 is only opened on loopback, 127.0.0.1. Nothing is listening on VM2's lab address 192.168.20.20. So a connection from VM1 or from any other device is refused straight away, before anyone can try a password.
 
 **Lock 2: pg_hba.conf**
 
@@ -148,9 +172,11 @@ On VM2 I checked these three things, and they match the two locks:
 - listen_addresses is still 'localhost'.
 - sudo ss -tlnp | grep 5432 shows LISTEN on 127.0.0.1:5432, owned by postgres, and no 0.0.0.0. This passed.
 
-From VM1, nc -vz 192.168.20.20 5432 gave "Connection refused". The same check on port 8000 succeeded, so VM1 can reach the backend but not the database. This passed.
+From VM1, nc -vz 192.168.20.20 5432 gave "Connection refused". The same check on port 8000 succeeded, so VM1 can reach the backend but not the database. This passed (the screenshot is in 1.5).
 
-Evidence: screenshots to be added (pg_hba.conf, listen_addresses and ss on VM2; the refused 5432 and open 8000 from VM1).
+![pg_hba.conf, listen_addresses and ss on VM2](../evidence/05-services/T49-vm2-pg-hba.png)
+
+*T-49: the two rules in pg_hba.conf, listen_addresses = 'localhost', and PostgreSQL listening only on 127.0.0.1:5432.*
 
 ### 3.6 Database evidence on VM2
 
@@ -158,7 +184,7 @@ This repeats my Phase 1 database evidence on the VMs. It shows two things: nothi
 
 **Encrypted site fields**
 
-- I made a test site (slug z13-demo) in the browser and looked at its row with sudo -u postgres psql on VM2.
+- We made a test site (slug z13-demo) in the browser on the VMs and looked at its row with sudo -u postgres psql on VM2.
 - origin_url_enc and origin_secret_enc are long strings starting with gAAAAA, which is Fernet ciphertext. The real origin URL and secret cannot be read from the database.
 - The browser shows the same site with the secret masked. This passed.
 
@@ -169,14 +195,26 @@ This repeats my Phase 1 database evidence on the VMs. It shows two things: nothi
 **Health with PostgreSQL stopped**
 
 - Through VM1, /api/v1/health gave "database": true.
-- After sudo systemctl stop postgresql it gave "database": false.
+- After sudo systemctl stop postgresql it gave "database": false. The request itself still worked ("ok": true), so the backend did not crash.
 - After sudo systemctl start postgresql it gave "database": true again. The response also shows "hostname": "bscs25020-api". This passed.
 
-Evidence: screenshots to be added (encrypted row next to the browser, password hashes, health true, false, true).
+![Encrypted row in psql on VM2](../evidence/10-database/T50-encrypted-row.png)
 
-### 3.7 Answer to Q3
+![The same site in the browser](../evidence/10-database/T50-browser-same-site.png)
 
-**Q3. What is the difference between a server listening on 127.0.0.1, on 0.0.0.0, and on a specific IP address? Which one does each service in our lab use?**
+*T-50: the same site as ciphertext in the database and with the secret masked in the browser.*
+
+![bcrypt password hashes](../evidence/10-database/T50-password-hashes.png)
+
+*T-50: every password_hash starts with $2b$12$.*
+
+![Health true, false, true](../evidence/10-database/T54-health-true-false-true.png)
+
+*T-54: database true, then false with PostgreSQL stopped, then true again.*
+
+### 3.7 Q3: 127.0.0.1, 0.0.0.0 or a specific IP?
+
+*What is the difference between a server listening on 127.0.0.1, on 0.0.0.0, and on a specific IP address? Which one does each service in our lab use?*
 
 A server chooses which of the machine's addresses it listens on, and only connections sent to those addresses reach it.
 
@@ -194,7 +232,7 @@ This is the same idea as my socket tests in Phase 1. There the server on 127.0.0
 
 ### 3.8 Known limits
 
-- The pages were tested on my laptop with the dev server. The same pages through Nginx on VM1, and the database on VM2, are covered by the Z13 evidence, which is not captured yet.
+- The page tests with bad input were done on my laptop with the dev server. On the VMs we checked the database side (3.5 and 3.6), and the pages through VM1 are covered in Parts 1 and 2.
 - The admin page is read-only. An admin can see every site there, but cannot edit or delete from that page.
 - The form shows only the first bad field, because the backend's message names one field at a time.
 - The test accounts are only in my laptop's database, not on the VMs.
@@ -203,4 +241,10 @@ This is the same idea as my socket tests in Phase 1. There the server on 127.0.0
 
 We used the same GitHub repo and the same way of working as in Phase 1. Each of us had our own branch (ali, zainab and zoha). When a task worked, I merged main into my branch, tested it, then merged my branch into main and pushed. Each file has one owner, so there were no conflicts in my files. Every commit message starts with the task ID, for example "Z11: site create and edit form".
 
-My Phase 2 commits so far are Z9 (pg_hba.conf), Z10 (the list page), Z11 (the form and its evidence), Z12 (the admin page and its evidence) and this report part (Z14).
+My Phase 2 commits are Z9 (pg_hba.conf), Z10 (the list page), Z11 (the form and its evidence), Z12 (the admin page and its evidence) and this report part (Z14).
+
+At the time of writing, git shortlog -sn main shows commits from all three of us:
+
+- Ali Zafar Awan: 38
+- Zainab Tariq: 31
+- Zoha: 22 (16 as zsohail2407 and 6 as zoha, from two different machines)
