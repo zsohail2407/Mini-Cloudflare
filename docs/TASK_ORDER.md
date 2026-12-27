@@ -2,7 +2,7 @@
 
 Group 23 · CN Project 01, Phase 1 · No Group Leader
 
-**Phase 2 (two VMs) is below Phase 1:** [jump to Phase 2](#phase-2--frontend-integration--vm-deployment).
+**Phase 2 (two VMs) is below Phase 1:** [jump to Phase 2](#phase-2--frontend-integration--vm-deployment). **Phase 3 (security, Docker, submission) is at the end:** [jump to Phase 3](#phase-3--network-security-docker--submission).
 
 | Member | Area | Task IDs |
 |---|---|---|
@@ -224,7 +224,7 @@ Full task details are in [SRS §11.5 Phase 2 task list](SRS.md#115-phase-2-task-
 
 Same rules as Phase 1: go from top to bottom, start a task only when its "Waits for" column is done, put ✅ in your own Status cells, and merge to `main` with the task. Commit messages start with the task ID (`A9: ...`).
 
-**Before starting Phase 2 (everyone), about 1 hour:**
+**Before starting Phase 2 (everyone):**
 - Install VirtualBox 7 and download the Ubuntu Server 24.04 ISO.
 - Create and install **both VMs**: `bscs25020-web` (1 GB RAM) and `bscs25020-api` (1.5 GB RAM), user `lab`, with "Install OpenSSH server" ticked.
 - Linux hosts only: create `/etc/vbox/networks.conf`.
@@ -400,3 +400,209 @@ This step unblocks everyone. A9, G9 and Z9 are merged to `main` as soon as they 
 **Critical chain:** `A9 + Z9 → G10 → A11 → G13 → A13 → A14` (the frontend chain `G9 → G11 → G12` runs beside it and joins at G13).
 
 Check the critical chain together often. If any task on it is late, help its owner first.
+
+
+---
+---
+
+# Phase 3 — Network Security, Docker & Submission
+
+Group 23 · CN Project 01, Phase 3 · No Group Leader · Phase 1 and Phase 2 above stay as they are
+
+| Member | Phase 3 area | Task IDs |
+|---|---|---|
+| Member 1: Ali Zafar Awan (BSCS25042) | VM1 security (HTTPS, rate limit, firewall), Docker VM + `web` container, final PDF and ZIP | A15 … A21 (A22 bonus) |
+| Member 2: Zainab Tariq (BSCS25086) | VM2 security (cookie, firewall), `api` container, security tests on Docker | G15 … G20 (G21 bonus) |
+| Member 3: Zoha Sohail (BSCS25020) | `docker-compose.yml`, `db` container, Docker networking, comparison table, README | Z15 … Z20 |
+
+Full task details are in [SRS §11.9 Phase 3 task list](SRS.md#119-phase-3-task-list-per-member-phase-3), dependencies with reasons in [SRS §11.10](SRS.md#1110-phase-3-task-dependencies-phase-3), and the setup guides in [SRS §7.17–7.25](SRS.md#717-vm1-https-phase-3-ali).
+
+**Three parts:** (1) lock down the two VMs, (2) run the same app in Docker on a third VM `bscs25020-docker` (`192.168.20.30`), (3) break and fix, then submit.
+
+**Where the work happens:** all graded VM work and screenshots are on the **deployment host** (Ali's laptop). Zainab and Zoha take part on a call with screen sharing, or in person. Files are still written and merged by their owner. The Docker files can be written and tried on any laptop with Docker.
+
+## How to read Phase 3
+
+Same rules as before: go from top to bottom, start a task only when its "Waits for" column is done, put ✅ in your own Status cells, and merge to `main` with the task. Commit messages start with the task ID (`A15: ...`).
+
+**Before starting Phase 3:**
+- Phase 2 works from `main` on the deployment host.
+- The deployment host has about 20 GB of free disk for the third VM, and `nmap` is installed (`sudo apt install -y nmap`).
+- Ask the TA about the open questions: 6 or 9 faults for three members (OD-20), the file name with three roll numbers (OD-21), one PDF for all phases (OD-22), deadline and viva date (OD-23). See [SRS §15](SRS.md#15-open-decisions).
+
+**Three orders that must not be changed:**
+1. HTTPS (A15) **before** `COOKIE_SECURE=true` (G15). Otherwise nobody can log in.
+2. `nmap` "before" scans of both VMs (A17) **before** any firewall rule.
+3. All security evidence saved **before** the first fault is injected.
+
+## 0. What Phase 3 changes from Phase 2
+
+Phase 2 evidence stays valid. Details: [SRS §5.21](SRS.md#521-what-phase-3-changes-from-phase-2-phase-3).
+
+| Phase 2 | Phase 3 | Changed by | Who |
+|---|---|---|---|
+| A9 port forward 8080 → VM1:80 | 8443 → VM1:443 | **A15** | Ali |
+| A10 Nginx on port 80 | HTTPS on 443, port 80 only redirects, login rate limit | **A15, A16** | Ali |
+| G10 systemd unit and `.env` | + `--forwarded-allow-ips=192.168.20.10`, `COOKIE_SECURE=true` | **G15** | Zainab |
+| A11 `/whoami` shows VM1 as the client | Shows the real client | **G15** | Zainab |
+| Z9 PostgreSQL on `127.0.0.1` | Unchanged; now also behind a firewall with no rule for 5432 | **G16** | Zainab |
+| Host can open `192.168.20.20:8000` | Blocked | **G16** | Zainab |
+| A13 `smoke.sh` over HTTP | Same script over HTTPS, on both deployments | **A20** | Ali |
+| Two VMs | + the same app in Docker on a third VM | **A18, G17, Z15, Z16** | All |
+
+---
+
+## Phase 3 · 1. Step-by-Step Order
+
+### P3 Step 1 — Kickoff & first merges · **DO IT FIRST**
+
+A15, G17 and Z15 can be done at the same time. Merge each one as soon as it works.
+
+| Task | Who | What | Waits for | Status |
+|---|---|---|---|---|
+| P3 Kickoff | All | On a call: agree interfaces I-19 to I-26 ([SRS §11.8](SRS.md#118-phase-3-roles-and-interfaces-phase-3)); decide how to do break and fix (in person or remote control); check disk space on the deployment host | Nothing | |
+| A15 | Ali | HTTPS on VM1: self-signed certificate, TLS 1.2/1.3 only, port 80 → 301, port forward 8443, `certs/`, `*.key` and `*.crt` in `.gitignore`; merge at once. Tell the group: "HTTPS is on" | Nothing | |
+| G17 | Zainab | `api` container: `backend/Dockerfile`, `.dockerignore`; runs from the image alone; merge | Nothing | |
+| Z15 | Zoha | `report/phase3/evidence/` with 9 folders; `docker-compose.yml` (`db`, `db-data`, `lab-net`, `depends_on`, only `443:443`), `.env.example`; merge | Nothing | |
+
+### P3 Step 2 — Finish HTTPS and the login limit
+
+| Task | Who | What | Waits for | Status |
+|---|---|---|---|---|
+| A16 | Ali | Login rate limit: `limit_req` with status 429, loop of 20 logins, matching Nginx log lines; merge | A15 | |
+| G15 | Zainab | VM2: `COOKIE_SECURE=true`, `--forwarded-allow-ips=192.168.20.10`; cookie flags in `curl -v` and dev tools; `/whoami` shows the real client; merge | A15 | |
+
+### P3 Step 3 — Firewall on VM1 & Docker VM
+
+| Task | Who | What | Waits for | Status |
+|---|---|---|---|---|
+| A17 | Ali | `nmap` of **both** VMs first, then UFW on VM1 (443, 80, 22 from the admin IP), `nmap` again; merge. Tell the group: "before-scans are done" | A15 | |
+| A18 | Ali | Docker VM `bscs25020-docker` with Docker Engine, UFW off; `web` container (`deploy/web/Dockerfile`, `deploy/web/lab.conf`); merge | A16 | |
+
+### P3 Step 4 — Firewall on VM2 & Docker up
+
+| Task | Who | What | Waits for | Status |
+|---|---|---|---|---|
+| G16 | Zainab | UFW on VM2 (8000 from `192.168.20.10` only, 22 from the admin IP, no rule for 5432); 7-row firewall test table; 401 vs timeout for the same target; merge | A17, G15 | |
+| Z16 | Zoha | On a call with Ali: `docker compose up` on the Docker VM; inspect networks, names, bridge, iptables, closed ports; one line on what each output shows | A18, G17, Z15 | |
+
+> ### ⏸ **PHASE 3 HALFWAY MARK**
+> All of these must be true. Check them together on a call:
+> - `https://bscs25020-web` shows the app, and `curl --cacert web.crt` works without `-k` (A15, G15)
+> - The login loop gives 429 (A16)
+> - UFW is on for both VMs, "before" and "after" scans are saved, the firewall table is filled (A17, G16)
+> - The app runs in Docker at `https://192.168.20.30` with only 443 published (A18, G17, Z15, Z16)
+>
+> **If anything is missing:** the owner says so now, a teammate helps, and we drop Could, then Should items ([SRS §4.3](SRS.md#43-phase-3-phase-3)). We never drop a Must.
+
+| Task | Who | What | Waits for | Status |
+|---|---|---|---|---|
+| P3 Halfway check | All | The four points above, on a call; then export the VMs as a backup | G16, Z16 | |
+
+### P3 Step 5 — Test Docker, compare, document
+
+| Task | Who | What | Waits for | Status |
+|---|---|---|---|---|
+| G18 | Zainab | Login and cookie, 429, and 401/403 tests against the Docker deployment | G15, Z16 | |
+| Z17 | Zoha | Data survives `down` and `up`; start-up time and resources; VMs vs Docker comparison table | Z16 | |
+| Z18 | Zoha | README parts "HTTPS and firewall" and "Docker"; Zainab follows them as a test; merge | G16, Z16 | |
+
+### P3 Step 6 — Break and fix (together)
+
+Rules and fault pool: [SRS §5.26](SRS.md#526-break-and-fix-rules-and-fault-pool-phase-3). How to inject and undo: [SRS §7.24](SRS.md#724-break-and-fix-how-to-inject-and-undo-phase-3). Take a snapshot of VM1 and VM2 first. **Keep your 3 faults secret; do not write them here or in the chat.**
+
+| Task | Who | What | Waits for | Status |
+|---|---|---|---|---|
+| A19 | Ali | Inject 3 faults for Zainab (one at a time, from the VM console); fix Zoha's 3; fill your rows | A16, G16 | |
+| G19 | Zainab | Inject 3 faults for Zoha; fix Ali's 3; fill your rows | A16, G16 | |
+| Z19 | Zoha | Inject 3 faults for Ali; fix Zainab's 3; fill your rows | A16, G16 | |
+
+### P3 Step 7 — Final check
+
+| Task | Who | What | Waits for | Status |
+|---|---|---|---|---|
+| A20 | Ali | All faults gone, rules back to normal; reboot test; `smoke.sh` over HTTPS on both deployments; remote client on 8443; PDF §9 "Done when" and the evidence table row by row; no secrets or keys in Git | G18, Z17, Z18, A19, G19, Z19 | |
+
+### P3 Step 8 — Report, PDF and ZIP
+
+| Task | Who | What | Waits for | Status |
+|---|---|---|---|---|
+| G20 | Zainab | `report/phase3/parts/zainab.md` (cookie, trusted proxy, UFW on VM2, firewall table, app vs firewall, `api` image, Q3, Q5, Q6, Q7, own contribution statement) | G18, G19 | |
+| Z20 | Zoha | `report/phase3/parts/zoha.md` (compose, network, volume, inspect output, comparison table, Q8, Q9, own contribution statement) | Z17, Z19 | |
+| A21 | Ali | `report/phase3/parts/ali.md` (TLS, rate limit, UFW on VM1, Docker VM, `web`, Q1, Q2, Q4, own contribution statement); join all three; make the final PDF and ZIP ([SRS §7.25](SRS.md#725-final-pdf-and-zip-phase-3-ali)) | A20; G20 and Z20 before the join | |
+
+### P3 Step 9 — Rehearsal and submission
+
+| Task | Who | What | Waits for | Status |
+|---|---|---|---|---|
+| P3 Rehearsal | All | Demo of both deployments; each member answers alone on **any** part, not only their own; each makes one live change (for example, open a port for one IP only, then close it) | A21 | |
+| P3 Submission | Ali | All three check the PDF and ZIP (names, contents, no secrets), then **one** upload | P3 Rehearsal | |
+
+### P3 Bonus (Could, only when A20 is ✅)
+
+| Task | Who | What | Waits for | Status |
+|---|---|---|---|---|
+| A22 | Ali | ModSecurity + OWASP Core Rule Set on VM1, blocking `' OR 1=1 --` | A20 | |
+| G21 | Zainab | TLS between VM1 and VM2 with a checked certificate, shown with `tcpdump` on VM2 | A20 | |
+
+---
+
+## Phase 3 · 2. Each Person's Own Order
+
+### Ali Zafar Awan — VM1 security, Docker VM, submission
+
+1. **A15** HTTPS on VM1 → merge at once → say "HTTPS is on" (G15 waits for it).
+2. **A16** Login rate limit → merge.
+3. **A17** `nmap` of both VMs, then UFW on VM1 → merge → say "before-scans are done" (G16 waits for it).
+4. **A18** Docker VM and the `web` container → merge.
+5. Help Zoha with **Z16** (the Docker VM is on your laptop).
+6. *(Halfway check)*
+7. **A19** Break and fix: inject for Zainab, fix Zoha's.
+8. **A20** Final check.
+9. **A21** Report part, join, PDF and ZIP → rehearsal → upload.
+
+### Zainab Tariq — VM2 security, `api` container, Docker security tests
+
+1. **G17** `api` container → merge → say "api image is in".
+2. **G15** Cookie and trusted proxy on VM2 (after A15) → merge.
+3. **G16** UFW on VM2 and the firewall table (after A17) → merge.
+4. *(Halfway check)*
+5. **G18** Security tests on Docker.
+6. Follow Zoha's README parts as a test (Z18).
+7. **G19** Break and fix: inject for Zoha, fix Ali's.
+8. **G20** Report part + viva prep.
+
+### Zoha Sohail — Compose, database container, Docker networking
+
+1. **Z15** Evidence folders and `docker-compose.yml` → merge.
+2. **Z16** Bring Docker up on the Docker VM and inspect it, on a call with Ali.
+3. *(Halfway check)*
+4. **Z17** Data survives, comparison table.
+5. **Z18** README parts → merge.
+6. **Z19** Break and fix: inject for Ali, fix Zainab's.
+7. **Z20** Report part + viva prep.
+
+---
+
+## Phase 3 · 3. Who Is Waiting for Whom
+
+| If this is late… | …these people are blocked |
+|---|---|
+| P3 Kickoff (I-19 to I-26) | Everyone |
+| A15 HTTPS on VM1 | Ali (A16, A17), Zainab (G15) |
+| A16 Rate limit | Ali (A18, same Nginx config), everyone's break and fix |
+| A17 "Before" scans | Zainab (G16 must not enable UFW before them) |
+| G17 `api` image | Zoha (Z16) |
+| Z15 Compose file | Zoha (Z16) |
+| A18 Docker VM + `web` | Zoha (Z16), then Zainab (G18) |
+| G16 Firewall on VM2 | Zoha (Z18), and everyone's break and fix |
+| Z16 Docker running | Zainab (G18), Zoha (Z17, Z18) |
+| A19 / G19 / Z19 Break and fix | Ali (A20), Zainab (G20), Zoha (Z20) |
+| A20 Final check | Ali (A21) and the bonus tasks |
+| G20 / Z20 Report parts | Ali (the join in A21), then the rehearsal and the upload |
+| The deployment host is off or full | Everyone. Keep the exported VMs on another disk |
+| A finished task not merged to `main` | Everyone whose task needs it. Merge as soon as it works, then say "merged" in the chat. |
+
+**Critical chain:** `A15 → A16 → A18 → Z16 → G18 → A20 → A21` (the firewall chain `A15 → A17 → G16 → A19/G19/Z19` runs beside it and joins at A20).
+
+Check the critical chain together often. Most of it is on Ali's side, so if one of those tasks is late, help there first.

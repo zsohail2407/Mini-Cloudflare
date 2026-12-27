@@ -1,22 +1,24 @@
-# Mini Cloudflare — Software Requirements Specification (Phase 1 + Phase 2)
+# Mini Cloudflare — Software Requirements Specification (Phase 1 + Phase 2 + Phase 3)
 
 | Item | Value |
 |---|---|
-| **Project** | Mini Cloudflare — CN Project 01 "Secure Full-Stack Web Application". **Phase 1: Backend, Database & Sockets** (done) · **Phase 2: Frontend, Integration & VM Deployment** (current) |
+| **Project** | Mini Cloudflare — CN Project 01 "Secure Full-Stack Web Application". **Phase 1: Backend, Database & Sockets** (done) · **Phase 2: Frontend, Integration & VM Deployment** (done) · **Phase 3: Network Security, Docker & Submission** (current) |
 | **Course** | Computer Networks, BSCS Semester III, ITU Lahore |
-| **Instructor / TAs** | Dr. Anam Zahid / Phase 1: Kiren Saleem, Syed Zain ali Kazmi · Phase 2: Fatima Abdul Raheem, Mubeen Butt |
+| **Instructor / TAs** | Dr. Anam Zahid / Phase 1: Kiren Saleem, Syed Zain ali Kazmi · Phase 2: Fatima Abdul Raheem, Mubeen Butt · Phase 3: Kiren Saleem, Syed Zain Ali Kazmi |
 | **Group** | 23 |
 | **Members** | Member 1: Ali Zafar Awan (BSCS25042) · Member 2: Zainab Tariq (BSCS25086) · Member 3: Zoha Sohail (BSCS25020) |
 | **Group Leader** | None. Decisions are taken by all three together. |
-| **Document version** | 2.0 (adds Phase 2) |
-| **Status** | Phase 1 delivered · Phase 2 draft, for team review |
-| **Date** | 2026-12-09 |
+| **Document version** | 3.0 (adds Phase 3) |
+| **Status** | Phase 1 and Phase 2 built and tested · Phase 3 draft, for team review |
+| **Date** | 2026-12-27 (Phase 1 and 2 text: 2026-12-09) |
 
-**One-line pitch:** a FastAPI backend where website owners register their sites (stored encrypted in PostgreSQL), plus a Python socket program that shows whether a client is connecting from the same PC (LOCAL) or from another PC on the network (REMOTE). **Phase 2** adds a Vue 3 frontend and deploys the app on **two VirtualBox VMs**: VM1 runs Nginx with the frontend and forwards `/api/` to VM2, which runs the backend and PostgreSQL. A phone or another laptop opens the app through the laptop.
+**One-line pitch:** a FastAPI backend where website owners register their sites (stored encrypted in PostgreSQL), plus a Python socket program that shows whether a client is connecting from the same PC (LOCAL) or from another PC on the network (REMOTE). **Phase 2** adds a Vue 3 frontend and deploys the app on **two VirtualBox VMs**: VM1 runs Nginx with the frontend and forwards `/api/` to VM2, which runs the backend and PostgreSQL. A phone or another laptop opens the app through the laptop. **Phase 3** locks those VMs down (HTTPS, a login rate limit, UFW firewalls), runs the same app in Docker on a third VM, and ends with a break-and-fix exercise and the final submission.
 
 **How to read this document:** the Phase 1 text and tasks (A1–A8, G1–G8, Z1–Z8) are unchanged and still true. Phase 2 adds new parts, each marked **(Phase 2)**: §1.3–1.5, §2.2–2.4, §3, §4.2, §5.10–5.18, §6.11–6.14, §7.9–7.16, §8, §9, §10, §11.4–11.7, §12, §13.2, §14, §15 and §16.
 
-**TA decision (2026-12-11, OD-16):** VMs are compulsory in Phase 2, either both VMs on one laptop or one VM on a partner's laptop. We use **Option A (both VMs on one laptop)** on every member's laptop, because we work from three homes; **Option B (VM1 and VM2 on two laptops)** is described in §5.17 for when two members meet. Our earlier Docker design is kept in Appendix A for Phase 3.
+Phase 3 parts are marked **(Phase 3)**: §1.3–1.5, §2.2–2.4, §3, §4.3, §5.19–5.26, §6.15–6.19, §7.17–7.25, §8, §9, §10, §11.8–11.11, §12, §13.3, §14, §15 and §16. Phase 2 text stays as the record of Phase 2. Where Phase 3 changes a Phase 2 setting, **§5.21 lists the change and Phase 3 wins**.
+
+**TA decision (2026-12-11, OD-16):** VMs are compulsory in Phase 2, either both VMs on one laptop or one VM on a partner's laptop. We use **Option A (both VMs on one laptop)** on every member's laptop, because we work from three homes; **Option B (VM1 and VM2 on two laptops)** is described in §5.17 for when two members meet. Our earlier Docker design is in Appendix A; Phase 3 replaces it with §5.24 and §7.22.
 
 Task order, dependencies and progress ticks are in [TASK_ORDER.md](TASK_ORDER.md).
 
@@ -38,7 +40,7 @@ Task order, dependencies and progress ticks are in [TASK_ORDER.md](TASK_ORDER.md
 14. [Risks & Limitations](#14-risks--limitations)
 15. [Open Decisions](#15-open-decisions)
 16. [Glossary](#16-glossary)
-- [Appendix A: Docker design kept for Phase 3](#appendix-a-docker-design-kept-for-phase-3-not-used-in-phase-2)
+- [Appendix A: Old Docker design (replaced in Phase 3)](#appendix-a-old-docker-design-replaced-in-phase-3)
 
 ---
 
@@ -46,7 +48,7 @@ Task order, dependencies and progress ticks are in [TASK_ORDER.md](TASK_ORDER.md
 
 ### 1.1 Purpose
 
-This document says **what** we build in Phase 1 and Phase 2, **how** the parts talk to each other, and **who** builds each part. All three members use it as the single reference. Task order and progress live in [TASK_ORDER.md](TASK_ORDER.md).
+This document says **what** we build in Phase 1, Phase 2 and Phase 3, **how** the parts talk to each other, and **who** builds each part. All three members use it as the single reference. Task order and progress live in [TASK_ORDER.md](TASK_ORDER.md).
 
 ### 1.2 Problem
 
@@ -75,11 +77,24 @@ In Phase 1 we build:
 
 The Phase 1 backend code is reused. The only backend changes are `gunicorn` in `requirements.txt` and two extra fields in `/whoami` (FR-WHO-03).
 
+**In Phase 3 we add (Phase 3):**
+
+10. **HTTPS on VM1:** a self-signed certificate, only TLS 1.2 and 1.3, port 80 redirects to 443, and `COOKIE_SECURE=true`.
+11. **A login rate limit in Nginx:** repeated login attempts get `429` before they reach the backend.
+12. **UFW firewalls on both VMs:** everything incoming is blocked except the few ports each VM needs.
+13. **The same app in Docker** on a third VM, `bscs25020-docker` (`192.168.20.30`): three containers (`web`, `api`, `db`) on one bridge network `lab-net`, with only port 443 published. We then compare it with the two VMs.
+14. **Break and fix:** we put faults into the VM deployment for each other, then find and fix them layer by layer.
+15. **Phase 3 evidence, the final report, the ZIP and the viva.**
+
+Phase 3 needs **no change in the Python or Vue code**. It only changes Nginx, the systemd unit, `.env`, firewall rules and Docker files.
+
 ### 1.4 Real-life example
 
 Sara runs a small online shop at `http://127.0.0.1:5001`. She registers on Mini Cloudflare, logs in and adds her site `booknook` with its origin URL and a secret. The database stores the URL and secret as unreadable ciphertext. When Sara asks for her site, the API decrypts the URL and shows the secret as `****abcd`. Another user who asks for Sara's site gets `404`. A friend calls `/whoami` from another laptop and sees `remote` with the friend's own IP. When the friend tries to reach the database port 5432 directly, the connection is refused.
 
 **In Phase 2 (Phase 2):** Sara does all of this in a browser. On the laptop that runs the VMs she opens `http://192.168.20.10`; her friend opens `http://<laptop LAN IP>:8080` on a phone or on another laptop. Both only ever talk to VM1. Nginx gives them the Vue pages and passes every `/api/` request on to VM2, where the backend talks to PostgreSQL on the same VM. If the VMs reboot, every service starts again by itself.
+
+**In Phase 3 (Phase 3):** Sara now opens `https://bscs25020-web`. The browser warns once, because we signed the certificate ourselves, and after that everything she sends is encrypted. Someone who tries to guess her password gets `429 Too many login attempts` after a few tries. Her friend scans both VMs and finds only the ports we allowed; the backend and the database do not answer at all. The same app also runs in Docker at `https://192.168.20.30`, and looks the same to Sara.
 
 ### 1.5 Definitions
 
@@ -101,6 +116,11 @@ Sara runs a small online shop at `http://127.0.0.1:5001`. She registers on Mini 
 | Deployment host (Phase 2) | The one laptop used for the final full run and the "Done when" evidence (Ali's Linux laptop, OD-11) |
 | Remote client (Phase 2) | A phone or another laptop that opens the app over the network (§5.16) |
 | Frontend (Phase 2) | The Vue 3 app in `frontend/`. In development Vite serves it on port 5173; on VM1 Nginx serves its build. |
+| Docker VM / VM3 (Phase 3) | VirtualBox VM `bscs25020-docker`, `192.168.20.30`: Docker Engine and our three containers |
+| Admin IP (Phase 3) | `192.168.20.1`, the host laptop on the lab network. The only address allowed to use SSH on VM1 and VM2 |
+| VM deployment (Phase 3) | VM1 + VM2 with HTTPS, rate limit and UFW. Break and fix happens here, never in Docker |
+| Docker deployment (Phase 3) | The same app in the containers `web`, `api` and `db` on the Docker VM |
+| Third machine (Phase 3) | A machine that is not VM1 or VM2, used for `nmap`: the host laptop, and also the Docker VM (which is not the admin IP) |
 
 More terms are in the [Glossary](#16-glossary).
 
@@ -131,6 +151,13 @@ A small, working, well-tested Phase 1 that every member can explain in the viva,
 | G-13 (Phase 2) | After both VMs reboot, Nginx, the backend and PostgreSQL start by themselves and the data is still there |
 | G-14 (Phase 2) | A phone or another laptop uses the app through port 8080, and cannot reach ports 8000 or 5432 |
 | G-15 (Phase 2) | Phase 2 evidence (hostname visible in every screenshot) and a report with Phase 2 Q1–Q5 |
+| G-16 (Phase 3) | The app on VM1 is reachable only over HTTPS; `curl --cacert web.crt https://bscs25020-web/...` works without `-k` |
+| G-17 (Phase 3) | A loop of login requests gets `429` from Nginx, and the Nginx log shows the same requests |
+| G-18 (Phase 3) | `nmap` shows only the allowed ports; port 5432 is never reachable from outside VM2 |
+| G-19 (Phase 3) | `docker compose up` brings the app up over HTTPS on `192.168.20.30`, with only 443 published |
+| G-20 (Phase 3) | Login, `429` and `401`/`403` tests pass on Docker too, and the data survives a restart |
+| G-21 (Phase 3) | Every member injects 3 faults and fixes 3 faults in the VM deployment, and the table is filled |
+| G-22 (Phase 3) | The final PDF and ZIP are uploaded with the right names, with Phase 3 Q1–Q9, the comparison table and a contribution statement from each member |
 
 ### 2.3 Non-Goals (we will NOT do these in Phase 1)
 
@@ -155,6 +182,16 @@ The `sites` table already has the columns later phases need, so nothing gets reb
 - Moving the Phase 1 socket programs onto the VMs (they stay on the host; the Phase 1 evidence stands)
 - Starting the VMs automatically when the laptop boots (the PDF asks that the **services** survive a VM reboot)
 
+**Not in Phase 3 either (Phase 3):**
+
+- A real certificate from a Certificate Authority, HSTS, HTTP/2 tuning
+- UFW on the Docker VM: the PDF says no, because published Docker ports bypass UFW
+- Rate limits on routes other than login, and account lockout
+- Kubernetes, Docker Swarm, an image registry, CI/CD
+- Moving data from VM2's database into the Docker database: the two deployments have their own data and their own secrets
+- The Mini Cloudflare proxy features (cache, IP blocking, request logs, stats)
+- Changes to the database tables, the API routes or the frontend pages
+
 ### 2.4 Tools / Platform
 
 | Layer | Choice (fixed by the course) |
@@ -173,6 +210,10 @@ The `sites` table already has the columns later phases need, so nothing gets reb
 | Database (Phase 2) | PostgreSQL 16 on VM2, `127.0.0.1:5432` only |
 | Lab network (Phase 2) | VirtualBox host-only network `192.168.20.0/24` (host `.1`, VM1 `.10`, VM2 `.20`), plus a NAT adapter per VM for `apt` |
 | Remote clients (Phase 2) | Own phone on the same Wi-Fi (Phase 1 setup), another laptop on the same Wi-Fi, or a teammate's laptop over Tailscale, through port 8080 on the host |
+| TLS (Phase 3) | `openssl` self-signed certificates; Nginx with `TLSv1.2 TLSv1.3` |
+| Firewall (Phase 3) | UFW on VM1 and VM2 |
+| Containers (Phase 3) | Docker Engine + Compose on the Docker VM; images `nginx:stable`, `python:3.12-slim`, `postgres:16` |
+| Security tests (Phase 3) | `openssl s_client`, `nmap`, `nc`, `curl`, browser dev tools |
 
 We do **not** use Cisco Packet Tracer or GNS3. All project files are text, so Git can merge them.
 
@@ -208,6 +249,12 @@ We do **not** use Cisco Packet Tracer or GNS3. All project files are text, so Gi
 | US-14 (Phase 2) | As a student, I want to see that the backend sees Nginx (`192.168.20.10`) as the client, while `X-Real-IP` carries the real client's IP. |
 | US-15 (Phase 2) | As a TA, I want to reboot both VMs and see the app work again without anyone touching it. |
 | US-16 (Phase 2) | As a friend with a phone or another laptop, I want to open the app through the laptop, and I must not be able to reach the backend or the database directly. |
+| US-17 (Phase 3) | As a site owner, I want my password and cookie to be encrypted on the way, so that nobody on the network can read them. |
+| US-18 (Phase 3) | As a site owner, I want password guessing to be slowed down, so that my account is harder to break into. |
+| US-19 (Phase 3) | As a TA, I want to scan both VMs and find only the ports the group says are open. |
+| US-20 (Phase 3) | As a TA, I want to run `docker compose up` and get the same app over HTTPS. |
+| US-21 (Phase 3) | As a student, I want to find a fault I did not make by checking link, transport and application in order. |
+| US-22 (Phase 3) | As a student in the viva, I want to make a live change, such as opening a port for one IP only, and explain it. |
 
 ---
 
@@ -266,6 +313,34 @@ We do **not** use Cisco Packet Tracer or GNS3. All project files are text, so Gi
 
 **If we fall behind at the halfway mark:** drop the Could items first, then the Should items. Never drop a Must.
 
+### 4.3 Phase 3 (Phase 3)
+
+| Priority | Item | Owner |
+|---|---|---|
+| Must | VM1: self-signed certificate (CN and SAN = `bscs25020-web`, SAN also `192.168.20.10`), TLS 1.2/1.3 only, port 80 → 301 | Ali |
+| Must | VM2: `COOKIE_SECURE=true`, gunicorn with `--forwarded-allow-ips=192.168.20.10` | Zainab |
+| Must | Login rate limit with `limit_req` and status 429, tested with a loop of 20 requests | Ali |
+| Must | UFW on VM1, and `nmap` of both VMs before and after | Ali |
+| Must | UFW on VM2, the firewall test table, and "app block vs firewall block" | Zainab |
+| Must | Docker VM `bscs25020-docker` with Docker Engine, UFW off | Ali |
+| Must | `web` container: `nginx:stable`, frontend build, own certificate as a volume, same TLS and rate limit | Ali |
+| Must | `api` container: own Dockerfile, runs from the image alone | Zainab |
+| Must | `docker-compose.yml`: `db` with a named volume, `lab-net`, `depends_on`, secrets from `.env`, only `443:443` published | Zoha |
+| Must | Docker inspect evidence (network, names, bridge, iptables, closed ports) | Zoha |
+| Must | Login, 429 and 401/403 tests repeated on Docker | Zainab |
+| Must | VMs vs Docker comparison table | Zoha |
+| Must | Break and fix: each member injects 3 and fixes 3, table filled | All |
+| Must | Q1–Q9, contribution statements, final PDF and ZIP, upload | All (Ali assembles and uploads) |
+| Should | README parts "HTTPS and firewall" and "Docker" | Zoha |
+| Should | `smoke.sh` over HTTPS against both deployments | Ali |
+| Should | Extra `nmap` from the Docker VM, which shows that SSH is open for the admin IP only | Zoha |
+| Should | 429 shown as a clear message on the Login page (JSON body from Nginx) | Ali |
+| Could | Bonus: ModSecurity + OWASP Core Rule Set, blocking `' OR 1=1 --` | Ali |
+| Could | Bonus: TLS between VM1 and VM2, checked by Nginx and shown with `tcpdump` | Zainab |
+| Won't (Phase 3) | Real CA certificate, UFW on the Docker VM, Kubernetes, new app features | — |
+
+---
+
 ---
 
 ## 5. Design
@@ -318,7 +393,7 @@ Nobody borrows a teammate's laptop, so no time slots need booking (R-09).
 
 **Find the IPs.** Laptop: `ip a` (Linux), `ipconfig` (Windows) or `ipconfig getifaddr en0` (Mac). Phone: Settings → Wi-Fi → your network → IP address. Both usually look like `192.168.x.x` or `10.x.x.x` and should share the first three numbers.
 
-**Set up the phone (before starting, about 10 minutes):**
+**Set up the phone (before starting):**
 
 1. Connect the phone to the **same home Wi-Fi** as the laptop, and turn off mobile data so it cannot take another route.
 2. **Android:** install **Termux** from F-Droid (the Play Store version is out of date), then run `pkg install python curl netcat-openbsd`. **iPhone:** install **a-Shell** from the App Store (it has `python3` and `curl`).
@@ -489,7 +564,7 @@ All paths start with `/api/v1`.
 | GET | `/admin/users` | admin | list users (never the hash) | 200, 401, 403 | Zainab |
 | GET | `/admin/sites` | admin | all sites, read only | 200, 401, 403 | Zainab |
 
-We use only these status codes: **200, 201, 400, 401, 403, 404, 500**. For example, a duplicate email returns 400, not 409.
+We use only these status codes: **200, 201, 400, 401, 403, 404, 500**. For example, a duplicate email returns 400, not 409. In Phase 3 Nginx also sends **429** for too many logins (§5.25).
 
 ### 5.9 Error handling
 
@@ -726,6 +801,215 @@ What each finished Phase 1 task becomes, and which Phase 2 task moves it. Phase 
 
 The Phase 1 setup on the host (venv, local PostgreSQL) stays: it is the development backend for `npm run dev`.
 
+### 5.19 Phase 3 architecture (Phase 3)
+
+**The secured VM deployment.** VM1 and VM2 are the Phase 2 machines. Clients now talk to VM1 over HTTPS, and each VM has its own firewall.
+
+```mermaid
+flowchart LR
+  C["Client (host laptop)<br/>192.168.20.1"]
+  subgraph LAB["lab network 192.168.20.0/24"]
+    subgraph V1["VM1 · bscs25020-web · .10 · UFW on"]
+      N["Nginx :443 (TLS)<br/>:80 → 301<br/>login rate limit"]
+    end
+    subgraph V2["VM2 · bscs25020-api · .20 · UFW on"]
+      A["gunicorn :8000"]
+      D[("PostgreSQL<br/>127.0.0.1:5432")]
+    end
+  end
+  C -->|"HTTPS :443, encrypted"| N
+  N -->|"HTTP :8000, allowed from .10 only"| A
+  A --> D
+  C -.->|":8000 and :5432 blocked"| V2
+```
+
+**The Docker deployment.** The same app on one VM, in three containers.
+
+```mermaid
+flowchart LR
+  C["Client (lab network)"]
+  subgraph V3["Docker VM · bscs25020-docker · 192.168.20.30 · no UFW"]
+    IPT["iptables DNAT<br/>host :443 → web :443"]
+    subgraph NET["bridge network lab-net"]
+      W["web<br/>nginx:stable :443"]
+      A["api<br/>python:3.12-slim :8000"]
+      D["db<br/>postgres:16 :5432"]
+    end
+    VOL[("volume db-data")]
+  end
+  C -->|"HTTPS :443"| IPT --> W
+  W -->|"http://api:8000"| A
+  A -->|"db:5432"| D
+  D --- VOL
+  C -.->|":8000 / :5432 not published"| V3
+```
+
+**Where we work.** The graded VM work and all VM screenshots are done on the **deployment host** (Ali's laptop, OD-11). Zainab and Zoha take part on a call with screen sharing, or in person. Building the Phase 3 setup on your own laptop as well is good viva practice, but not required (OD-19).
+
+### 5.20 Addressing and ports in Phase 3 (Phase 3)
+
+The lab network stays `192.168.20.0/24` with DHCP off. One machine is new:
+
+| Machine | Hostname | Adapter 1: NAT | Adapter 2: lab network | MAC of adapter 2 | Role |
+|---|---|---|---|---|---|
+| Docker VM | `bscs25020-docker` | `enp0s3`, `10.0.2.15` (DHCP), needed to pull images | `enp0s8`: `192.168.20.30/24` (static) | (fill in from `ip link`) | Docker Engine, containers `web`, `api`, `db` |
+
+**Names on the host laptop.** The certificate is checked against the name in the URL, so the host's `/etc/hosts` (Windows: `C:\Windows\System32\drivers\etc\hosts`) needs:
+
+```
+192.168.20.10  bscs25020-web
+192.168.20.30  bscs25020-docker
+```
+
+**Ports in Phase 3:**
+
+| Component | Runs on | Port | Who can reach it |
+|---|---|---|---|
+| Nginx HTTPS | VM1 | 443 | Everyone |
+| Nginx HTTP | VM1 | 80 | Everyone, but it only answers `301` to HTTPS |
+| SSH | VM1, VM2 | 22 | Only the admin IP `192.168.20.1` |
+| Backend | VM2 | 8000 | Only VM1 (`192.168.20.10`) |
+| PostgreSQL | VM2 | 5432 on `127.0.0.1` | Only VM2 itself; no firewall rule |
+| Port forward (remote clients) | Host | 8443 → VM1:443 | Phones and other laptops (replaces 8080 → 80) |
+| `web` container | Docker VM | 443 published | Everyone |
+| `api`, `db` containers | Docker VM | 8000, 5432 **not** published | Only containers on `lab-net` (and the Docker VM itself through the bridge, see §7.23) |
+| SSH | Docker VM | 22 | The lab network (no UFW here) |
+
+### 5.21 What Phase 3 changes from Phase 2 (Phase 3)
+
+Phase 2 evidence stays valid for Phase 2. From Phase 3 on, these settings are different:
+
+| Phase 2 setting | Phase 3 setting | Why | Done in |
+|---|---|---|---|
+| App at `http://192.168.20.10` | `https://bscs25020-web` (or `https://192.168.20.10`); port 80 answers `301` | Encrypted traffic | A15 |
+| `COOKIE_SECURE=false` on VM2 | `COOKIE_SECURE=true` | The browser sends the cookie over HTTPS only | G15 |
+| No `--forwarded-allow-ips` (FR-WHO-04) | `--forwarded-allow-ips=192.168.20.10` | The PDF asks for it, so FastAPI trusts `X-Forwarded-Proto` from VM1 | G15 |
+| `/whoami` through VM1 shows `client_ip: 192.168.20.10` | It shows the **real client**, e.g. `192.168.20.1` | uvicorn now also trusts `X-Forwarded-For` from VM1 | G15 |
+| Port forward 8080 → VM1:80 | 8443 → VM1:443 | With the redirect, 8080 would send phones to a port that does not exist | A15 |
+| Host can call `http://192.168.20.20:8000` | Blocked by UFW (timeout) | Only VM1 may use the backend | G16 |
+| `BASE=http://192.168.20.10/api/v1 bash scripts/smoke.sh` | `CURL_CA_BUNDLE=web.crt BASE=https://bscs25020-web/api/v1 bash scripts/smoke.sh` | HTTPS with our own certificate | A20 |
+| Status code list in §5.8 | plus `429`, sent by Nginx and never by the backend | Login rate limit | A16 |
+
+**Order matters:** turn HTTPS on first (A15), then set `COOKIE_SECURE=true` (G15). The other way round, the browser drops the cookie on plain HTTP and nobody can log in.
+
+**The laptop development setup does not change:** `npm run dev` with the local backend stays on HTTP with `COOKIE_SECURE=false` in your own `.env`.
+
+### 5.22 Order of messages with TLS (Phase 3)
+
+```mermaid
+sequenceDiagram
+  participant B as Browser / curl
+  participant N as Nginx on VM1 (:443)
+  participant A as FastAPI on VM2 (:8000)
+  B->>N: TCP handshake, then ClientHello (TLS versions, cipher suites, key share)
+  N-->>B: ServerHello + certificate (CN/SAN = bscs25020-web, 192.168.20.10)
+  B->>B: Check the certificate: name, dates, who signed it<br/>self-signed → warning, unless web.crt is trusted
+  B->>N: Finished (both sides now have the session keys)
+  B->>N: encrypted: POST /api/v1/auth/login
+  N->>N: rate limit check (429 if over the limit)
+  N->>A: plain HTTP: same request + X-Forwarded-For, X-Forwarded-Proto: https
+  A-->>N: 200 + Set-Cookie: token=...; HttpOnly; Secure; SameSite=strict
+  N-->>B: encrypted: the same reply
+```
+
+TLS ends at Nginx. The hop from VM1 to VM2 is still plain HTTP on the private lab network (Phase 3 Q3, and the second bonus).
+
+### 5.23 Firewall rules and test table (Phase 3)
+
+**Policy on both VMs:** deny incoming, allow outgoing. Reply packets need no rule, because UFW remembers connections that were already allowed.
+
+| VM | Rule | Why |
+|---|---|---|
+| VM1 | allow 22/tcp from `192.168.20.1` | SSH for the admin only |
+| VM1 | allow 443/tcp from anywhere | The app |
+| VM1 | allow 80/tcp from anywhere | Only for the 301 redirect |
+| VM2 | allow 22/tcp from `192.168.20.1` | SSH for the admin only |
+| VM2 | allow 8000/tcp from `192.168.20.10` | Only Nginx may call the backend |
+| VM2 | **no rule for 5432** | PostgreSQL is for VM2 only |
+
+**Firewall test table (PDF §3.3).** Fill in "Observed" and copy it into the report:
+
+| Test | From | To | How | Expected | Observed |
+|---|---|---|---|---|---|
+| HTTPS request | Host | VM1:443 | `curl --cacert web.crt https://bscs25020-web/api/v1/health` | Allowed | |
+| API connection | Host | VM2:8000 | `curl -m 5 http://192.168.20.20:8000/api/v1/health` | Blocked | |
+| API connection | VM1 | VM2:8000 | `curl -m 5 http://192.168.20.20:8000/api/v1/health` | Allowed | |
+| Database connection | Host | VM2:5432 | `nc -vz -w 5 192.168.20.20 5432` | Not reachable | |
+| Database connection | VM1 | VM2:5432 | `nc -vz -w 5 192.168.20.20 5432` | Not reachable | |
+| Database connection | VM2 (backend) | `localhost:5432` | `nc -vz 127.0.0.1 5432`, and `/health` shows `database: true` | Allowed | |
+| Any other port | Host | VM1:8080 | `nc -vz -w 5 192.168.20.10 8080` | Blocked | |
+
+**`nmap -Pn -p 22,80,443,8000,5432`, what we expect:**
+
+| Scan | 22 | 80 | 443 | 8000 | 5432 |
+|---|---|---|---|---|---|
+| VM1 before UFW | open | open | open | closed | closed |
+| VM1 after, from the host | open | open | open | filtered | filtered |
+| VM2 before UFW | open | closed | closed | open | closed |
+| VM2 after, from the host | open | filtered | filtered | filtered | filtered |
+| VM1 after, from the Docker VM | filtered | open | open | filtered | filtered |
+| VM2 after, from the Docker VM | filtered | filtered | filtered | filtered | filtered |
+
+`closed` means the machine answered "nothing listens here". `filtered` means no answer at all, because the firewall dropped the packet. This is the base for Q5 and Q6.
+
+### 5.24 Docker design (Phase 3)
+
+| Service | Image | Listens on | Published | Gets |
+|---|---|---|---|---|
+| `web` | our build on `nginx:stable` with the frontend build inside | 443 | `443:443` | `certs/` mounted read-only at `/etc/nginx/tls` |
+| `api` | our build on `python:3.12-slim` | 8000 | no | Secrets as environment variables from `.env`; no source folder mounted |
+| `db` | `postgres:16` | 5432 | no | Named volume `db-data` |
+
+- **Network:** one user-defined bridge network, `name: lab-net`. Docker picks the subnet and gives out the container IPs, so nothing in our config uses a container IP. Containers find each other by service name (`api`, `db`) through Docker's DNS.
+- **Start order:** `db` healthy → `api` healthy → `web`. Nginx looks up the name `api` when it starts, so it has to start last.
+- **Secrets:** `mini-cloudflare/.env` on the Docker VM, with its own new values. It is never committed.
+- **Hostname:** the `api` container reports `bscs25020-docker-api` in `/health`, so a screenshot shows which deployment answered.
+- **UFW stays off on this VM.** Docker writes its own iptables rules, and published ports are handled before UFW's rules are checked. What protects `api` and `db` is that their ports are not published.
+- **`--forwarded-allow-ips '*'` in the container:** the `web` container's IP can change, so there is no fixed address to list. This is safe only because port 8000 is not published. `web` also overwrites `X-Forwarded-For` with the address it sees, so a client cannot fake it.
+
+### 5.25 Error handling in Phase 3 (Phase 3)
+
+| Situation | What the client sees | Where to look |
+|---|---|---|
+| Certificate not trusted | Browser warning; `curl: (60) SSL certificate problem` | Use `--cacert web.crt` |
+| Right certificate, wrong name | `curl: (60) SSL: no alternative certificate subject name matches` | SAN in the certificate |
+| Plain HTTP on VM1 | `301` to `https://` | Nginx config |
+| Too many logins | `429` with our JSON shape; the Login page shows "Too many login attempts. Wait a minute and try again." | `/var/log/nginx/error.log`: `limiting requests` |
+| Port blocked by UFW | Timeout, no reply | `sudo ufw status numbered`, `/var/log/ufw.log` |
+| Port open but nothing listening | `Connection refused` | `ss -tulnp` |
+| Backend refuses Nginx's connection | `502 Bad Gateway` | `systemctl status minicf-api` |
+| VM2's firewall drops Nginx's connection | `504 Gateway Time-out` after about 60 s | UFW on VM2 |
+| Not logged in / not admin | `401` / `403` with our JSON shape: the app answered, so the network is fine | Backend log |
+
+### 5.26 Break and fix: rules and fault pool (Phase 3)
+
+**Rules from the PDF:** faults go into the **VM deployment**, one at a time, from the **VM console** (not SSH), without saying which one. The other person finds it from the bottom up: link/IP, then transport, then application. No one uses the same fault twice. We record who injected it, who fixed it, the time taken and the order of tools.
+
+**For three members (OD-20):** each member injects 3 and fixes 3, so there are **9 faults** (the PDF's group of two has 6).
+
+| Injects | Fixes |
+|---|---|
+| Ali | Zainab |
+| Zainab | Zoha |
+| Zoha | Ali |
+
+**Fault pool.** Pick your 3 in private and do not write your choice in the repo or the chat. Try to take them from different layers.
+
+| Layer | Fault | What it looks like |
+|---|---|---|
+| 1. Link / IP | Wrong subnet mask on one VM (`/30` instead of `/24`) | Ping fails; `ip route` shows a different lab subnet |
+| 2. Transport | Backend bound to `127.0.0.1` | 502; `ss` on VM2 shows `127.0.0.1:8000` |
+| 2. Transport | Wrong port in `proxy_pass` | 504 (UFW drops the wrong port); the backend itself is fine |
+| 2. Transport | Backend stopped | 502; nothing listens on 8000 |
+| 2. Transport | Firewall rule with the wrong source IP | 504; `ufw status` shows another address |
+| 2. Transport | `deny` rule placed before the `allow` rule | 504; `ufw status numbered` shows the order |
+| 3. Application | Certificate with the wrong CN/SAN | `curl --cacert` fails on the name; `curl -k` works |
+| 3. Application | Wrong database user or password | 502; `minicf-api` keeps restarting, and its log shows the database login error |
+| 3. Application | Rate limit too strict | The first or second normal login gets 429 |
+| 3. Application | JWT secret changed | People who were logged in get 401; a new login works |
+
+How to inject and undo each one is in §7.24.
+
 ---
 
 ## 6. Functional Requirements
@@ -881,7 +1165,7 @@ Priority: M = Must, S = Should. Test IDs refer to [Section 13](#13-testing-plan)
 | FR-DEP-10 | Every member tests from at least one remote client (phone, another laptop on the same Wi-Fi, or a teammate's laptop over Tailscale, §5.16): the app works through port 8080, and 8000 and 5432 are refused. | M | Ali (all repeat) | T-56 |
 | FR-DEP-11 | The admin is seeded on VM2 with `venv/bin/python ../scripts/seed_admin.py`; running it twice still gives one admin. | M | Zainab | T-51 |
 | FR-WHO-03 | `/whoami` also returns `x_real_ip` and `x_forwarded_for` (raw header values or `null`) and logs one line `whoami client=<ip> x-real-ip=<ip>`. The `verdict` still uses only `request.client.host`, because anyone can fake those headers. | M | Ali | T-55, T-56 |
-| FR-WHO-04 | gunicorn is **not** told to trust forwarded headers (no `--forwarded-allow-ips`), so `request.client.host` stays `192.168.20.10` through Nginx, as the PDF expects. | M | Zainab | T-55 |
+| FR-WHO-04 | gunicorn is **not** told to trust forwarded headers (no `--forwarded-allow-ips`), so `request.client.host` stays `192.168.20.10` through Nginx, as the PDF expects. **Phase 2 only: Phase 3 changes this (FR-TLS-05).** | M | Zainab | T-55 |
 
 ### 6.14 Phase 2 evidence, report and Git (Phase 2)
 
@@ -891,6 +1175,70 @@ Priority: M = Must, S = Should. Test IDs refer to [Section 13](#13-testing-plan)
 | FR-EVID-06 | `report/phase2/report.md` includes the addressing table (with MACs), the evidence with captions, and answers to Phase 2 Q1–Q5. | M | All (Ali assembles) | T-61 |
 | FR-EVID-07 | The README and §7.10–7.14 let a member build both VMs and deploy from `main` (Linux and Windows hosts), and test from a phone or another laptop, without other help. | S | Ali | T-59 |
 | FR-GIT-02 | Same Git rules as Phase 1 (§9.5); every member has Phase 2 commits on `main`; commit messages start with the Phase 2 task ID (`A9: ...`). | M | All | T-32 |
+
+### 6.15 HTTPS, cookie and rate limit (FR-TLS, FR-RATE) (Phase 3)
+
+| ID | Requirement | Pri | Owner | Test |
+|---|---|---|---|---|
+| FR-TLS-01 | VM1 has a self-signed certificate made with `openssl`: CN = `bscs25020-web`, SAN = `DNS:bscs25020-web` and `IP:192.168.20.10`. | M | Ali | T-63, T-64 |
+| FR-TLS-02 | Nginx on VM1 serves the app on 443 and accepts only TLS 1.2 and 1.3 (`ssl_protocols TLSv1.2 TLSv1.3;`). | M | Ali | T-63, T-65 |
+| FR-TLS-03 | Port 80 on VM1 only answers `301` to the same path on `https://`. The report says why we redirect and do not close it. | M | Ali | T-66 |
+| FR-TLS-04 | `COOKIE_SECURE=true` in VM2's `.env`, so the login cookie has `Secure`, `HttpOnly` and `SameSite=Strict`. | M | Zainab | T-67 |
+| FR-TLS-05 | gunicorn on VM2 starts with `--forwarded-allow-ips=192.168.20.10`, and Nginx sends `X-Forwarded-Proto`. This replaces FR-WHO-04. | M | Zainab, Ali | T-68 |
+| FR-TLS-06 | The private key stays on its VM, readable by root only, and is never committed. | M | Ali | T-63, T-88 |
+| FR-TLS-07 | Remote clients use `https://<laptop LAN IP>:8443` (port forward 8443 → VM1:443). The old 8080 forward is removed. | S | Ali | T-74 |
+| FR-RATE-01 | Nginx limits `/api/v1/auth/login` per client IP with `limit_req` (`rate=5r/m`, `burst=3 nodelay`). The `limit_req_zone` line is in the `http` context. | M | Ali | T-69 |
+| FR-RATE-02 | A limited request gets status **429** (`limit_req_status 429`), not Nginx's default 503. | M | Ali | T-69 |
+| FR-RATE-03 | The 429 body uses our error shape (§5.4), so the Login page shows a clear message. | S | Ali | T-69 |
+
+### 6.16 Firewall (FR-FW) (Phase 3)
+
+| ID | Requirement | Pri | Owner | Test |
+|---|---|---|---|---|
+| FR-FW-01 | UFW is enabled on VM1 and VM2 with default deny incoming, and is still on after a reboot. | M | Ali (VM1), Zainab (VM2) | T-71, T-75 |
+| FR-FW-02 | VM1 allows only 443, 80, and 22 from the admin IP `192.168.20.1`. | M | Ali | T-71, T-72 |
+| FR-FW-03 | VM2 allows only 8000 from `192.168.20.10`, and 22 from the admin IP. There is no rule for 5432. | M | Zainab | T-71, T-72 |
+| FR-FW-04 | `nmap -Pn -p 22,80,443,8000,5432` of both VMs is saved from before and after UFW was enabled. | M | Ali | T-70, T-71 |
+| FR-FW-05 | The 7 rows of the firewall test table (§5.23) are tested and filled in. | M | Zainab | T-72 |
+| FR-FW-06 | The report compares a 401/403 from the app with a firewall timeout for the same target. | M | Zainab | T-73 |
+
+### 6.17 Docker deployment (FR-DOCK) (Phase 3)
+
+| ID | Requirement | Pri | Owner | Test |
+|---|---|---|---|---|
+| FR-DOCK-01 | A third VM `bscs25020-docker` at `192.168.20.30` with a NAT adapter, Docker Engine and Compose (not Docker Desktop). UFW is off. | M | Ali | T-76 |
+| FR-DOCK-02 | `docker compose up -d` starts the whole app from `mini-cloudflare/docker-compose.yml`. | M | Zoha | T-77 |
+| FR-DOCK-03 | `web`: `nginx:stable` with the frontend build; `/api/` goes to `http://api:8000`; its own certificate (CN and SAN `bscs25020-docker`, SAN also `192.168.20.30`) mounted as a volume; same TLS versions and rate limit as VM1. | M | Ali | T-77, T-82 |
+| FR-DOCK-04 | `api`: own Dockerfile from `python:3.12-slim`, `pip install -r requirements.txt`, gunicorn on 8000. It runs from the image alone, with no source mounted. | M | Zainab | T-77, T-84 |
+| FR-DOCK-05 | `db`: `postgres:16` with the named volume `db-data`; data survives `docker compose down` and `up`. | M | Zoha | T-83 |
+| FR-DOCK-06 | The DB password, JWT secret and Fernet key come from `.env`. Compose stops with a clear message if one is missing. No secret is in an image or in Git. | M | Zoha, Zainab | T-84 |
+| FR-DOCK-07 | One user-defined bridge network with `name: lab-net`; `depends_on` makes Nginx start after the backend. | M | Zoha | T-78 |
+| FR-DOCK-08 | Only `443:443` is published. 8000 and 5432 cannot be reached at the Docker VM's address. | M | Zoha | T-81 |
+| FR-DOCK-09 | The inspect commands of PDF §4.3 are run and saved, each with one line on what it shows. | M | Zoha | T-78 to T-81 |
+| FR-DOCK-10 | Login, rate limit and 401/403 tests pass against `https://192.168.20.30`. | M | Zainab | T-82 |
+| FR-DOCK-11 | The comparison table (IP assignment, name resolution, isolation, port exposure, start-up time and resources) has one sentence per cell. | M | Zoha | T-83, T-88 |
+
+### 6.18 Break and fix (FR-BF) (Phase 3)
+
+| ID | Requirement | Pri | Owner | Test |
+|---|---|---|---|---|
+| FR-BF-01 | Each member injects 3 different faults into the VM deployment, one at a time, from the VM console, without saying which. | M | All | T-85 |
+| FR-BF-02 | The fixer works bottom up (link/IP, transport, application) and writes down the tools in the order used. | M | All | T-85 |
+| FR-BF-03 | The table has for each fault: symptom, tool used, root cause, fix, who injected, who fixed, time taken. | M | All | T-85 |
+| FR-BF-04 | After the last fault, the deployment is back to normal: `smoke.sh` passes and the firewall rules match §5.23. | M | Ali | T-86 |
+
+### 6.19 Phase 3 evidence, report and submission (Phase 3)
+
+| ID | Requirement | Pri | Owner | Test |
+|---|---|---|---|---|
+| FR-EVID-08 | `report/phase3/evidence/` has the 9 subfolders of §9.4, with a file for every row of PDF §6. | M | Zoha (creates), all capture | T-88 |
+| FR-EVID-09 | `report/phase3/report.md` has the evidence with captions, the three tables (firewall, comparison, break and fix), Q1–Q9, the Git link and a contribution statement from each member. | M | All (Ali assembles) | T-88 |
+| FR-EVID-10 | The README explains HTTPS, the firewall and `docker compose up` well enough to follow without help. | S | Zoha | T-87 |
+| FR-SUB-01 | The PDF is named `Project01_<RollNoA>_<RollNoB>.pdf`; our three-member name is in OD-21. | M | Ali | T-89 |
+| FR-SUB-02 | The ZIP has the same name and holds the source, Nginx config, Dockerfiles, `docker-compose.yml` and `ufw status` from both VMs. It has no secrets, keys or `node_modules`. | M | Ali | T-89 |
+| FR-SUB-03 | Only one member uploads. | M | Ali | T-89 |
+| FR-SUB-04 | Every member can answer questions on any part alone, and can make a live change. | M | All | Rehearsal |
+| FR-GIT-03 | Same Git rules (§9.5); every member has Phase 3 commits on `main`, starting with the Phase 3 task ID (`A15: ...`). | M | All | T-32 |
 
 ---
 
@@ -1069,7 +1417,7 @@ The cookie is now set for `localhost:5173`, and your page's API calls work.
 
 ### 7.10 VirtualBox and the two VMs (Phase 2, everyone)
 
-Every member does this on their own laptop **before starting Phase 2** (about 1 hour, mostly waiting for the installer).
+Every member does this on their own laptop **before starting Phase 2**.
 
 1. **Install** VirtualBox 7 and download the Ubuntu Server 24.04 LTS ISO. On Linux, add yourself to the `vboxusers` group and log in again. If Secure Boot blocks the VirtualBox kernel modules, follow the on-screen signing steps or turn Secure Boot off.
 2. **Linux hosts only:** VirtualBox allows only `192.168.56.0/21` for host-only networks unless told otherwise:
@@ -1225,7 +1573,7 @@ WantedBy=multi-user.target
 
 - The code stays owned by `lab`, so the service user `minicf` can read it but not change it.
 - `Restart=always` also covers a boot where `192.168.20.20` is not up yet, so the first bind fails: systemd tries again 3 s later.
-- **Do not** add `--forwarded-allow-ips` (FR-WHO-04). Then `request.client.host` stays Nginx's IP, which is what the PDF evidence asks for.
+- **Do not** add `--forwarded-allow-ips` in Phase 2 (FR-WHO-04; Phase 3 adds it, §7.18). Then `request.client.host` stays Nginx's IP, which is what the PDF evidence asks for.
 - Newer uvicorn versions print a deprecation warning for `uvicorn.workers`, but it still works. If it is ever removed, add `uvicorn-worker` to `requirements.txt` and use `uvicorn_worker.UvicornWorker`.
 - To log the `/whoami` line (FR-WHO-03), use `logging.getLogger("uvicorn.error").info(...)`. gunicorn sends it to the journal.
 
@@ -1321,6 +1669,457 @@ nc -vz <laptop LAN IP> 5432                                   # refused
 BASE=http://<laptop LAN IP>:8080/api/v1 bash scripts/smoke.sh # another laptop: 14 × PASS
 ```
 
+### 7.17 VM1: HTTPS (Phase 3, Ali)
+
+**1. Certificate, on VM1.** One command makes the key and the self-signed certificate:
+
+```bash
+sudo mkdir -p /etc/nginx/tls && cd /etc/nginx/tls
+sudo openssl req -x509 -newkey rsa:2048 -nodes -days 365 -keyout web.key -out web.crt \
+  -subj "/CN=bscs25020-web" -addext "subjectAltName=DNS:bscs25020-web,IP:192.168.20.10"
+sudo chmod 600 web.key
+openssl x509 -in web.crt -noout -subject -issuer -dates -ext subjectAltName     # subject = issuer: self-signed
+```
+
+**2. Nginx config.** `deploy/nginx/lab.conf` becomes the file below. It already includes the rate limit from A16 (§7.19); in A15 leave out the `limit_req_zone` line and the last two `location` blocks.
+
+```nginx
+limit_req_zone $binary_remote_addr zone=login:10m rate=5r/m;
+
+server {
+    listen 80 default_server;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl default_server;
+    server_name bscs25020-web;
+
+    ssl_certificate     /etc/nginx/tls/web.crt;
+    ssl_certificate_key /etc/nginx/tls/web.key;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+
+    root /var/www/app;
+    location / { try_files $uri /index.html; }
+
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+
+    location /api/ { proxy_pass http://api.lab.local:8000; }
+
+    location = /api/v1/auth/login {
+        limit_req zone=login burst=3 nodelay;
+        limit_req_status 429;
+        error_page 429 = @too_many;
+        proxy_pass http://api.lab.local:8000;
+    }
+
+    location @too_many {
+        default_type application/json;
+        return 429 '{"ok": false, "error": {"code": 429, "message": "Too many login attempts. Wait a minute and try again."}}';
+    }
+}
+```
+
+- The file is included inside Nginx's `http { }` block, so a `limit_req_zone` line at the top, outside `server { }`, is in the `http` context.
+- The four `proxy_set_header` lines are in the `server` block, so every `location` uses them.
+- `X-Forwarded-Proto` tells FastAPI that the client used HTTPS.
+
+Copy it as in §7.14, then `sudo nginx -t && sudo systemctl reload nginx`.
+
+**3. The host laptop:**
+
+```bash
+echo "192.168.20.10  bscs25020-web" | sudo tee -a /etc/hosts
+scp lab@192.168.20.10:/etc/nginx/tls/web.crt .        # only the certificate, NEVER web.key
+```
+
+**4. Port forward for remote clients** (VM1 running; if it is off, use `modifyvm ... --natpf1`):
+
+```bash
+VBoxManage controlvm bscs25020-web natpf1 delete web                  # the Phase 2 rule 8080 → 80
+VBoxManage controlvm bscs25020-web natpf1 "web-tls,tcp,,8443,,443"
+sudo ufw allow 8443/tcp                                               # only if ufw is on, on the host
+```
+
+A phone then opens `https://<laptop LAN IP>:8443` and gets a warning for two reasons: the certificate is self-signed, and the LAN IP is not in its SAN.
+
+**5. Check it:**
+
+```bash
+curl -vk https://192.168.20.10/api/v1/health
+openssl s_client -connect 192.168.20.10:443 </dev/null                # TLS version, cipher, certificate (Q1)
+curl -v --cacert web.crt https://bscs25020-web/api/v1/health          # no -k: the name is checked
+curl -I http://192.168.20.10/sites                                    # 301, Location: https://192.168.20.10/sites
+nmap --script ssl-enum-ciphers -p 443 192.168.20.10                   # lists only TLSv1.2 and TLSv1.3
+```
+
+Use the `nmap` script to prove that old versions are off. `openssl s_client -tls1_1` often fails on the client's own side ("no protocols available"), so it does not prove anything about the server.
+
+**Why redirect port 80 and not close it (Q4)?** People type the address without `https://`. The redirect takes them to the right place, and Nginx sends no page and no API reply over HTTP.
+
+### 7.18 VM2: backend behind HTTPS (Phase 3, Zainab)
+
+1. In `deploy/systemd/minicf-api.service`, add one option to `ExecStart`:
+
+   ```ini
+       --bind 192.168.20.20:8000 --forwarded-allow-ips=192.168.20.10 --access-logfile - --error-logfile - --no-control-socket
+   ```
+
+2. On VM2, set `COOKIE_SECURE=true` in `/opt/minicf/backend/.env`.
+3. Apply both:
+
+   ```bash
+   sudo cp /opt/minicf/deploy/systemd/minicf-api.service /etc/systemd/system/
+   sudo systemctl daemon-reload && sudo systemctl restart minicf-api
+   systemctl status minicf-api
+   ```
+
+**Check from the host:**
+
+```bash
+B=https://bscs25020-web/api/v1
+curl -v --cacert web.crt -c jar.txt -X POST $B/auth/login -H "Content-Type: application/json" \
+  -d '{"email":"user1@test.com","password":"<password>"}'             # Set-Cookie: token=...; HttpOnly; ...; SameSite=strict; Secure
+curl -s --cacert web.crt $B/whoami                                    # client_ip is now 192.168.20.1, the real client
+curl -sI -X GET --cacert web.crt $B/sites/                            # 307 with Location: https://...
+```
+
+- **`/whoami` changes, and that is correct.** The option makes uvicorn trust `X-Forwarded-For` as well as `X-Forwarded-Proto`, but only when the connection comes from VM1. To still see `192.168.20.10`, run the same `curl` on VM1 straight to `http://192.168.20.20:8000`.
+- **The `/sites/` line shows that `X-Forwarded-Proto` works.** FastAPI redirects a path with an extra slash and builds the address itself. It says `https://` only if it trusts the header.
+- A client cannot fake its address: from the right, uvicorn takes the first address that is not VM1, and that is the one Nginx added.
+
+### 7.19 Login rate limit (Phase 3, Ali)
+
+The config is in §7.17: `rate=5r/m` with `burst=3 nodelay`. One request plus three burst slots pass at once; after that one new try is allowed every 12 seconds.
+
+**Keep `nodelay`.** Without it Nginx makes the extra requests wait in a queue. A `curl` loop sends the next request only after the last reply, so it would just get slow and never show a 429.
+
+**Test from the host:**
+
+```bash
+for i in $(seq 1 20); do
+  curl -s -o /dev/null -w "$i: %{http_code}\n" --cacert web.crt -X POST https://bscs25020-web/api/v1/auth/login \
+    -H "Content-Type: application/json" -d '{"email":"nobody@test.com","password":"wrong-pass-1"}'
+done
+# on VM1:
+sudo grep "limiting requests" /var/log/nginx/error.log | tail
+sudo grep "auth/login" /var/log/nginx/access.log | tail -20
+```
+
+**Expected:** the first 4 give `401` (they reached the backend), the rest `429` (they did not). If you logged in or ran `smoke.sh` just before, wait a minute first, because that login used a slot.
+
+### 7.20 UFW on both VMs (Phase 3, Ali and Zainab)
+
+Work in the **VM console**, and keep one SSH session open while testing. Add the SSH rule **before** `enable`.
+
+**0. Scan first, before any rule** (from the host; `sudo apt install -y nmap`):
+
+```bash
+nmap -Pn -p 22,80,443,8000,5432 192.168.20.10 | tee T70-nmap-vm1-before.txt
+nmap -Pn -p 22,80,443,8000,5432 192.168.20.20 | tee T70-nmap-vm2-before.txt
+```
+
+**1. VM1 (Ali):**
+
+```bash
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow from 192.168.20.1 to any port 22 proto tcp      # SSH first
+sudo ufw allow 443/tcp
+sudo ufw allow 80/tcp                                          # only because we redirect
+sudo ufw enable
+sudo ufw status verbose ; sudo ufw status numbered
+```
+
+**2. VM2 (Zainab):**
+
+```bash
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow from 192.168.20.1 to any port 22 proto tcp      # SSH first
+sudo ufw allow from 192.168.20.10 to any port 8000 proto tcp   # only Nginx
+sudo ufw enable                                                # no rule for 5432
+sudo ufw status verbose ; sudo ufw status numbered
+```
+
+**3. After:** open a **new** SSH session to both VMs, run the two scans again (`T71-nmap-...-after.txt`), and fill the table in §5.23. Ping still works, because UFW allows ping by default.
+
+**4. App block vs firewall block, same target (PDF §6.1):**
+
+```bash
+curl -i -m 5 http://192.168.20.20:8000/api/v1/admin/users      # on VM1: 401 + JSON. The app said no.
+curl -i -m 5 http://192.168.20.20:8000/api/v1/admin/users      # on the host: timeout. The firewall dropped it.
+```
+
+**5. For the ZIP:** save `sudo ufw status verbose` of each VM as `deploy/ufw/vm1-ufw-status.txt` and `deploy/ufw/vm2-ufw-status.txt`.
+
+**Live change for the viva** (open a port for one IP only, show it, close it again):
+
+```bash
+sudo ufw allow from 192.168.20.30 to any port 8000 proto tcp
+sudo ufw status numbered
+sudo ufw delete allow from 192.168.20.30 to any port 8000 proto tcp
+```
+
+### 7.21 Docker VM (Phase 3, Ali)
+
+1. Create `bscs25020-docker` as in §7.10: 2 CPUs, 2048 MB RAM, **20 GB** disk, user `lab`, OpenSSH.
+2. Adapters as in §7.11: adapter 1 = NAT, adapter 2 = host-only. Copy `deploy/netplan/60-lab-docker.yaml` (same as the others, with `192.168.20.30/24`) to `/etc/netplan/60-lab.yaml`, `chmod 600`, `sudo netplan apply`.
+3. Docker Engine from Ubuntu's packages. Do **not** enable UFW here:
+
+   ```bash
+   sudo apt install -y docker.io docker-compose-v2
+   sudo usermod -aG docker lab                     # log out and back in
+   sudo systemctl enable --now docker
+   docker run --rm hello-world && docker compose version
+   sudo ufw status                                 # inactive
+   ```
+
+4. On the host: `echo "192.168.20.30  bscs25020-docker" | sudo tee -a /etc/hosts`.
+
+Three VMs need about 4.5 GB of RAM. If the laptop is short of memory, shut down VM1 and VM2 while you work on Docker.
+
+### 7.22 Docker files and start (Phase 3)
+
+**`mini-cloudflare/docker-compose.yml` (Zoha):**
+
+```yaml
+name: minicf
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: minicf
+      POSTGRES_DB: minicf
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    networks: [lab-net]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U minicf -d minicf"]
+      interval: 5s
+      retries: 12
+    restart: unless-stopped
+  api:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    hostname: bscs25020-docker-api
+    environment:
+      DATABASE_URL: postgresql+psycopg2://minicf:${DB_PASSWORD}@db:5432/minicf
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      JWT_EXPIRE_MIN: ${JWT_EXPIRE_MIN:-30}
+      FERNET_KEY: ${FERNET_KEY:?set FERNET_KEY in .env}
+      COOKIE_SECURE: "true"
+      SERVER_IP: 192.168.20.30
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [lab-net]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=4)"]
+      interval: 5s
+      retries: 12
+    restart: unless-stopped
+  web:
+    build: { context: ., dockerfile: deploy/web/Dockerfile }
+    ports:
+      - "443:443"
+    volumes:
+      - ./certs:/etc/nginx/tls:ro
+    depends_on:
+      api: { condition: service_healthy }
+    networks: [lab-net]
+    restart: unless-stopped
+networks:
+  lab-net:
+    name: lab-net
+volumes:
+  db-data:
+    name: db-data
+```
+
+**`backend/Dockerfile` (Zainab):**
+
+```dockerfile
+FROM python:3.12-slim
+RUN useradd --system --no-create-home --shell /usr/sbin/nologin minicf
+WORKDIR /srv/minicf/backend
+COPY backend/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY backend/app ./app
+COPY scripts/seed_admin.py /srv/minicf/scripts/seed_admin.py
+USER minicf
+EXPOSE 8000
+CMD ["gunicorn", "app.main:app", "--worker-class", "uvicorn.workers.UvicornWorker", "--workers", "2", \
+     "--bind", "0.0.0.0:8000", "--forwarded-allow-ips", "*", "--access-logfile", "-", "--error-logfile", "-"]
+```
+
+**`deploy/web/Dockerfile` (Ali).** The first stage only builds the Vue app; the final image is `nginx:stable`:
+
+```dockerfile
+FROM node:22-alpine AS build
+WORKDIR /src
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend/ ./
+RUN npm run build
+
+FROM nginx:stable
+COPY deploy/web/lab.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /src/dist /var/www/app
+```
+
+**`deploy/web/lab.conf` (Ali):** the same as VM1's file in §7.17, with these differences:
+
+| Line | VM1 | `web` container |
+|---|---|---|
+| Port 80 `server` block | redirect | left out, because port 80 is not published |
+| `server_name` | `bscs25020-web` | `bscs25020-docker` |
+| `proxy_pass` (two places) | `http://api.lab.local:8000` | `http://api:8000` |
+| `X-Forwarded-For` | `$proxy_add_x_forwarded_for` | `$remote_addr` (§5.24) |
+
+**`mini-cloudflare/.dockerignore` (Zainab):**
+
+```
+**/.env
+**/venv/
+**/__pycache__/
+**/node_modules/
+frontend/dist/
+report/
+certs/
+**/*.key
+**/jar.txt
+```
+
+**`mini-cloudflare/.env.example` (Zoha, committed with empty values):**
+
+```ini
+# URL-safe, because it goes inside DATABASE_URL: python3 -c "import secrets; print(secrets.token_urlsafe(24))"
+DB_PASSWORD=
+# python3 -c "import secrets; print(secrets.token_urlsafe(48))"
+JWT_SECRET=
+JWT_EXPIRE_MIN=30
+# python3 -c "import base64, os; print(base64.urlsafe_b64encode(os.urandom(32)).decode())"
+FERNET_KEY=
+ADMIN_EMAIL=
+ADMIN_PASSWORD=
+```
+
+**Copy the code to the Docker VM** (from the repo root on the host, `main` up to date):
+
+```bash
+ssh lab@192.168.20.30 "sudo mkdir -p /opt/minicf && sudo chown lab:lab /opt/minicf"      # once
+git archive main mini-cloudflare/backend mini-cloudflare/frontend mini-cloudflare/scripts mini-cloudflare/deploy \
+  mini-cloudflare/docker-compose.yml mini-cloudflare/.dockerignore mini-cloudflare/.env.example \
+  | ssh lab@192.168.20.30 "tar -x -C /opt/minicf --strip-components=1"
+```
+
+**On the Docker VM:**
+
+```bash
+cd /opt/minicf
+mkdir -p certs
+openssl req -x509 -newkey rsa:2048 -nodes -days 365 -keyout certs/web.key -out certs/web.crt \
+  -subj "/CN=bscs25020-docker" -addext "subjectAltName=DNS:bscs25020-docker,IP:192.168.20.30"
+chmod 600 certs/web.key
+cp .env.example .env && nano .env && chmod 600 .env     # new values, ADMIN_EMAIL=admin1@test.com
+docker compose up -d --build                            # the first build downloads the images and is slow
+docker compose ps                                       # db and api healthy, web running
+docker compose exec api python ../scripts/seed_admin.py
+curl -k https://localhost/api/v1/health                 # bscs25020-docker-api, database: true
+```
+
+- No code change is needed. `config.py` finds no `.env` file in the image and uses the environment that Compose sets.
+- `POSTGRES_PASSWORD` is used only when the volume is empty. If you change `DB_PASSWORD` later, change it in the database too (`ALTER USER`), or start over with `docker compose down -v`, which **deletes the data**.
+- After you rebuild only `api`, run `docker compose restart web`. Nginx looked up the old IP when it started, and would answer 502.
+- You can write and try these files on your own laptop with any Docker, including Docker Desktop. The graded run is on the Docker VM.
+
+### 7.23 Inspect and test the Docker deployment (Phase 3)
+
+| What it shows | Where | Command |
+|---|---|---|
+| Networks; subnet, gateway, container IPs | Docker VM | `docker network ls`, `docker network inspect lab-net` |
+| Name resolution | Docker VM | `docker compose exec web getent hosts api`, `docker compose exec web getent hosts db` |
+| The Docker bridge | Docker VM | `ip addr show` (the interface `br-…` has the gateway address of `lab-net`) |
+| Port publishing (DNAT) | Docker VM | `sudo iptables -t nat -L -n -v` (chain `DOCKER`, `dpt:443`) |
+| Only 443 is published | Docker VM | `docker compose ps`, `nc -vz 192.168.20.30 8000`, `nc -vz 192.168.20.30 5432` (refused) |
+| The same from another machine | Host | `nmap -Pn -p 22,80,443,8000,5432 192.168.20.30` |
+| Data survives | Docker VM | add a site, `docker compose down && docker compose up -d`, the site is still there |
+| Image runs alone, no secrets inside | Docker VM | `docker inspect -f '{{json .Mounts}}' minicf-api-1` (`[]`), `docker compose exec api ls -a` (no `.env`) |
+| Start-up time | Docker VM / VMs | `docker compose stop`, then `time docker compose up -d --wait`; for the VMs `systemd-analyze` on VM1 and VM2 |
+| Resources | Docker VM / VMs | `docker stats --no-stream`, `docker images`; for the VMs `free -m`, `df -h /` |
+
+**Two results to explain in the report:**
+
+- **22 is open** in the `nmap` scan. That is the VM's own SSH, not a container; we do not use UFW on this VM.
+- From the Docker VM **itself**, a container's bridge IP does answer (`curl http://<api container IP>:8000/api/v1/health`), because the VM is connected to that bridge. "Not reachable" is about the VM's address `192.168.20.30`, which is what other machines can use.
+
+**Security tests again (Zainab):** with `docker.crt` copied from `certs/web.crt`, repeat the login and cookie check (§7.18), the loop of 20 (§7.19) and 401/403 on `/admin/users` against `https://bscs25020-docker`. `smoke.sh` runs unchanged on both deployments:
+
+```bash
+CURL_CA_BUNDLE=$PWD/web.crt    BASE=https://bscs25020-web/api/v1    bash scripts/smoke.sh
+CURL_CA_BUNDLE=$PWD/docker.crt BASE=https://bscs25020-docker/api/v1 bash scripts/smoke.sh
+```
+
+### 7.24 Break and fix: how to inject and undo (Phase 3)
+
+**Before the first fault:** save all security evidence, then take a snapshot of both VMs, as a backup only (the fixer must really fix the fault):
+
+```bash
+VBoxManage snapshot bscs25020-web take before-faults
+VBoxManage snapshot bscs25020-api take before-faults
+```
+
+**Each round:**
+
+1. The fixer looks away or leaves the call. The injector uses the **VM console** on the deployment host, in person or with remote control of the laptop, and then clears the screen and the shell history (`history -c; clear`).
+2. The injector says only "it is broken" and starts the timer.
+3. The fixer works bottom up: `ping`, `ip addr`, `ip route` → `ss -tulnp`, `nc -vz`, `nmap` → `curl -v`, Nginx log, `journalctl -u minicf-api`. Write down every tool in order.
+4. The fault is fixed when `/health` shows `database: true` and a login works. Stop the timer, fill the row, then start the next fault.
+
+| Fault | Inject (VM console) | Undo |
+|---|---|---|
+| Wrong subnet mask | VM1: change `/24` to `/30` in `/etc/netplan/60-lab.yaml`, `sudo netplan apply` | Back to `/24`, `sudo netplan apply` |
+| Backend on `127.0.0.1` | VM2: change `--bind` in `/etc/systemd/system/minicf-api.service`, `sudo systemctl daemon-reload && sudo systemctl restart minicf-api` | Back to `192.168.20.20:8000`, same two commands |
+| Wrong `proxy_pass` port | VM1: `8000` → `8001` in `/etc/nginx/sites-available/lab`, `sudo systemctl reload nginx` | Back to `8000`, reload |
+| Backend stopped | VM2: `sudo systemctl stop minicf-api` | `sudo systemctl start minicf-api` |
+| Wrong source in the rule | VM2: `sudo ufw allow from 192.168.20.11 to any port 8000 proto tcp`, then `sudo ufw delete allow from 192.168.20.10 to any port 8000 proto tcp` | Add the `.10` rule again, delete the `.11` rule |
+| Deny before allow | VM2: `sudo ufw insert 1 deny from 192.168.20.10 to any port 8000 proto tcp` | `sudo ufw status numbered`, `sudo ufw delete 1` |
+| Certificate name mismatch | VM1: make a new `web.crt`/`web.key` with another CN and SAN (§7.17), reload Nginx | Make the right one again, reload, copy `web.crt` to the host |
+| Wrong DB user or password | VM2: change the user or password in `DATABASE_URL` in `.env`, restart `minicf-api` | Correct the value, restart |
+| Rate limit too strict | VM1: `rate=1r/m` and remove `burst=3 nodelay`, reload Nginx | Restore from `deploy/nginx/lab.conf`, reload |
+| JWT secret changed | VM2: new `JWT_SECRET` in `.env`, restart `minicf-api` | Put the old value back, or keep the new one and log in again |
+
+For the two `.env` faults the injector keeps the old value in private, never in the repo or the chat.
+
+**Record every fault here and in the report:**
+
+| # | Fault | Symptom | Tools used, in order | Root cause | Fix | Injected by | Fixed by | Time taken |
+|---|---|---|---|---|---|---|---|---|
+| 1 | | | | | | | | |
+
+### 7.25 Final PDF and ZIP (Phase 3, Ali)
+
+```bash
+N=Project01_BSCS25020_BSCS25042_BSCS25086            # OD-21
+git archive --format=zip -o $N.zip main mini-cloudflare
+unzip -l $N.zip | grep -E '\.env$|\.key$|\.crt$|node_modules|venv/'      # must print nothing
+unzip -l $N.zip | grep -E 'docker-compose.yml|Dockerfile|lab.conf|ufw-status'   # all there
+```
+
+- `git archive` packs only committed files, so git-ignored secrets, keys and `node_modules` cannot get in.
+- The PDF holds all evidence and answers. We join the Phase 1, 2 and 3 reports into one file (OD-22), for example with `pdfunite`, and name it `$N.pdf`.
+- Open both files once before uploading. One member uploads.
+
+**Bonus notes (Could, only when everything else is green; take a snapshot first):**
+
+- **ModSecurity (Ali):** the Ubuntu packages are `libnginx-mod-http-modsecurity` and `modsecurity-crs`. Test: `curl --cacert web.crt "https://bscs25020-web/api/v1/health?q=%27%20OR%201%3D1%20--"` → `403`. Then run `smoke.sh` again, because the rules may also block normal requests such as a site with the URL `http://127.0.0.1:5001`.
+- **TLS from VM1 to VM2 (Zainab):** make a certificate for `api.lab.local` on VM2 and start gunicorn with `--certfile` and `--keyfile`. On VM1 use `proxy_pass https://api.lab.local:8000;` with `proxy_ssl_trusted_certificate`, `proxy_ssl_verify on;` and `proxy_ssl_name api.lab.local;`. Prove it with `sudo tcpdump -i enp0s8 -A port 8000` on VM2: before, the requests are readable; after, they are not.
+
 ---
 
 ## 8. Non-Functional Requirements
@@ -1359,6 +2158,14 @@ BASE=http://<laptop LAN IP>:8080/api/v1 bash scripts/smoke.sh # another laptop: 
 | NFR-PORT-02 (Phase 2) | Portability | The VM guides work on Linux and Windows hosts (VirtualBox on both). Only the host-only network step differs (§7.10). |
 | NFR-NAME-05 (Phase 2) | Naming | Vue view files use `PascalCase` + `View.vue` (`SitesView.vue`); JS functions use `camelCase`; route paths are lowercase with hyphens. Phase 2 evidence files use the Phase 2 test IDs (`T55-whoami-through-vm1.png`). |
 | NFR-EVID-01 (Phase 2) | Evidence | Every VM screenshot shows the prompt with the hostname (`lab@bscs25020-api:~$`). Browser screenshots show the address bar; phone screenshots show the URL. |
+| NFR-SEC-11 (Phase 3) | Security | Passwords and cookies cross the network only inside TLS 1.2 or 1.3. The one plain HTTP hop is VM1 → VM2 on the private lab network. |
+| NFR-SEC-12 (Phase 3) | Security | Private keys (`*.key`) and the `certs/` folder are git-ignored and never in the ZIP. |
+| NFR-SEC-13 (Phase 3) | Security | PostgreSQL has two protections, the `127.0.0.1` binding and no firewall rule, so one mistake does not expose it (defence in depth). |
+| NFR-SEC-14 (Phase 3) | Security | Each deployment has its own certificate and its own secrets. |
+| NFR-SEC-15 (Phase 3) | Security | The `api` container runs as the user `minicf`, not as root. |
+| NFR-REL-08 (Phase 3) | Reliability | After a reboot, UFW, Nginx, the backend, PostgreSQL and the Docker containers (`restart: unless-stopped`) start by themselves. |
+| NFR-USE-04 (Phase 3) | Usability | A normal user who mistypes the password two or three times is not blocked by the rate limit. |
+| NFR-NAME-06 (Phase 3) | Naming | Phase 3 evidence files use the Phase 3 test IDs (`T71-ufw-status-vm1.png`). |
 
 ---
 
@@ -1389,25 +2196,39 @@ BASE=http://<laptop LAN IP>:8080/api/v1 bash scripts/smoke.sh # another laptop: 
 | gunicorn (Phase 2) | from pip on VM2 | App server with uvicorn workers |
 | OpenSSH: `ssh`, `scp` (Phase 2) | built in on Linux and Windows 10/11 | Copy code and builds to the VMs |
 | Tailscale (Phase 2, optional) | any | Remote test from a teammate's laptop in another home |
+| `openssl` (Phase 3) | already in Ubuntu | Certificates and TLS checks |
+| UFW (Phase 3) | already in Ubuntu | Firewall on VM1 and VM2 |
+| `nmap`, `nc` (Phase 3) | from `apt`, on the host | Port scans and port tests |
+| Docker Engine + Compose v2 (Phase 3) | `docker.io`, `docker-compose-v2` from `apt`, on the Docker VM | The Docker deployment |
+| `nginx:stable`, `python:3.12-slim`, `postgres:16` (Phase 3) | Docker images | The three containers (`node:22-alpine` only builds the frontend) |
 
 **Install before starting:** Python 3.12+, Git, VS Code, PostgreSQL 16+, curl (and Git Bash on Windows). Zoha (repo owner) adds Ali and Zainab as collaborators; they accept the invite. Follow the one-time setup in [GIT_GUIDE.md](GIT_GUIDE.md).
 
 **Install before starting Phase 2:** Node.js 22 LTS, VirtualBox 7, the Ubuntu Server 24.04 ISO, and both VMs installed (§7.10). You need about 25 GB of free disk and 8 GB of RAM.
 
+**Install before starting Phase 3 (deployment host):** `nmap`, the Ubuntu Server ISO again for the third VM, about 20 GB more disk and 2 GB more RAM. Zoha and Zainab: any Docker on your own laptop if you want to try the Docker files there.
+
 ### 9.2 Folder and file structure
 
 ```
 Mini-Cloudflare/                    # the Git repo
-├── .gitignore                      # Ali  (.env, jar.txt, venv/, __pycache__/, *.pyc, .vscode/, .idea/; Phase 2: node_modules/, dist/)
+├── .gitignore                      # Ali  (.env, jar.txt, venv/, __pycache__/, *.pyc, .vscode/, .idea/; Phase 2: node_modules/, dist/; Phase 3: certs/, *.key, *.crt)
 ├── GIT_GUIDE.md                    # All  (team only, not submitted)
 ├── Project_Phase1.pdf              # the Phase 1 assignment (not submitted)
 ├── CN_Project01_Phase2_Frontend_Integration_VM_Deployment.pdf   # the Phase 2 assignment (not submitted)
+├── ProjectPhase_3.pdf              # the Phase 3 assignment (not submitted)
 ├── docs/                           # planning, team only (not submitted)
 │   ├── SRS.md                      # All
 │   └── TASK_ORDER.md               # All (each ticks their own tasks)
 └── mini-cloudflare/                # ← EVERYTHING WE SUBMIT lives here
-    ├── README.md                   # Zoha (Phase 2: Ali adds "Deploy on two VMs", "Test from a phone or another laptop")
+    ├── README.md                   # Zoha (Phase 2: Ali adds "Deploy on two VMs", "Test from a phone or another laptop"; Phase 3: Zoha adds HTTPS, firewall, Docker)
+    ├── docker-compose.yml          # Zoha   (Phase 3: web, api, db, lab-net, db-data)
+    ├── .env.example                # Zoha   (Phase 3: keys for Compose, empty values)
+    ├── .env                        # Phase 3: on the Docker VM only, NEVER committed
+    ├── .dockerignore               # Zainab (Phase 3)
+    ├── certs/                      # Phase 3: on the Docker VM only, NEVER committed
     ├── backend/
+    │   ├── Dockerfile              # Zainab (Phase 3: the api image)
     │   ├── requirements.txt        # Ali  (Phase 2: Zainab adds gunicorn)
     │   ├── .env.example            # Ali
     │   ├── .env                    # each member's own, NEVER committed
@@ -1450,16 +2271,23 @@ Mini-Cloudflare/                    # the Git repo
     │           ├── SiteFormView.vue        # Zoha (create + edit form)
     │           ├── AdminView.vue           # Zoha
     │           └── StatusView.vue          # Ali  (health + whoami)
-    ├── deploy/                     # Phase 2: config files copied to the VMs
+    ├── deploy/                     # Phase 2 and 3: config files copied to the VMs
     │   ├── netplan/
     │   │   ├── 60-lab-web.yaml     # Ali    (VM1 static IP)
-    │   │   └── 60-lab-api.yaml     # Ali    (VM2 static IP)
+    │   │   ├── 60-lab-api.yaml     # Ali    (VM2 static IP)
+    │   │   └── 60-lab-docker.yaml  # Ali    (Phase 3: Docker VM static IP)
     │   ├── nginx/
-    │   │   └── lab.conf            # Ali    (the PDF's Nginx config)
+    │   │   └── lab.conf            # Ali    (the PDF's Nginx config; Phase 3: HTTPS, 301, rate limit)
+    │   ├── web/                    # Phase 3: the web container
+    │   │   ├── Dockerfile          # Ali
+    │   │   └── lab.conf            # Ali
+    │   ├── ufw/                    # Phase 3: saved output for the ZIP
+    │   │   ├── vm1-ufw-status.txt  # Ali
+    │   │   └── vm2-ufw-status.txt  # Zainab
     │   ├── postgres/
     │   │   └── pg_hba.conf         # Zoha   (only 127.0.0.1/32, scram-sha-256)
     │   └── systemd/
-    │       └── minicf-api.service  # Zainab (gunicorn unit)
+    │       └── minicf-api.service  # Zainab (gunicorn unit; Phase 3: --forwarded-allow-ips)
     ├── sockets/
     │   ├── server.py               # Zoha
     │   └── client.py               # Zoha
@@ -1474,18 +2302,25 @@ Mini-Cloudflare/                    # the Git repo
         │   │   └── zoha.md         # Zoha
         │   ├── report.md           # Zoha (joins the three parts)
         │   └── evidence/           # 7 subfolders (§9.4); Zoha creates
-        └── phase2/                 # Phase 2 report, same layout
+        ├── phase2/                 # Phase 2 report, same layout
+        │   ├── parts/
+        │   │   ├── ali.md          # Ali
+        │   │   ├── zainab.md       # Zainab
+        │   │   └── zoha.md         # Zoha
+        │   ├── report.md           # Ali (joins the three parts)
+        │   └── evidence/           # 10 subfolders (§9.4); Ali creates
+        └── phase3/                 # Phase 3 report, same layout
             ├── parts/
             │   ├── ali.md          # Ali
             │   ├── zainab.md       # Zainab
             │   └── zoha.md         # Zoha
             ├── report.md           # Ali (joins the three parts)
-            └── evidence/           # 10 subfolders (§9.4); Ali creates
+            └── evidence/           # 9 subfolders (§9.4); Zoha creates
 ```
 
 **Path rule:** every code and report path in this SRS and in TASK_ORDER (`backend/…`, `sockets/…`, `scripts/…`, `report/…`, `README.md`) is inside **`mini-cloudflare/`**. So `sockets/server.py` means `mini-cloudflare/sockets/server.py`. Run commands from `mini-cloudflare/` unless a command says `cd backend`.
 
-**Submitting:** zip the `mini-cloudflare/` folder from an up-to-date `main` (after Z8). It never contains secrets or the venv, because `.env` and `venv/` are git-ignored, but check before zipping with `git status --ignored mini-cloudflare`, or make a clean copy with `git archive main mini-cloudflare | tar -x -C <somewhere>`.
+**Submitting (Phase 1 and 2; for the final Phase 3 ZIP see §7.25):** zip the `mini-cloudflare/` folder from an up-to-date `main` (after Z8). It never contains secrets or the venv, because `.env` and `venv/` are git-ignored, but check before zipping with `git status --ignored mini-cloudflare`, or make a clean copy with `git archive main mini-cloudflare | tar -x -C <somewhere>`.
 
 The master doc puts `/health` and `/whoami` together in `routers/system.py`. We split them into `health.py` and `whoami.py` so each file has one owner. Ali creates **empty stub files** for every router in A1 and includes them in `main.py` in A4, so nobody else ever edits `main.py`.
 
@@ -1498,6 +2333,8 @@ The master doc puts `/health` and `/whoami` together in `routers/system.py`. We 
 - **Phase 2:** `frontend/src/router.js` is the frontend's `main.py`. Zainab creates a stub view file for every page in G9 and adds all routes at once, so nobody else edits `router.js`. Each view owner only edits their own `.vue` file.
 - **Phase 2:** need a new npm package? Ask Zainab, who adds it to `package.json` (we try to add none).
 - **Phase 2:** each file in `deploy/` has one owner (see the tree), and so does each setup guide in §7.11–7.14. Everyone follows all of them on their own laptop; if you find a mistake in someone else's file or guide, tell the owner; do not fix it yourself.
+- **Phase 3:** `docker-compose.yml` is where the three containers meet. Zoha owns it. Ali and Zainab own their Dockerfiles and tell Zoha if the compose file needs a change.
+- **Phase 3:** on the VMs, only the owner of a config changes it, except during break and fix.
 
 ### 9.4 Evidence folder
 
@@ -1525,6 +2362,20 @@ The master doc puts `/health` and `/whoami` together in `routers/system.py`. We 
 | `08-reboot/` | Crash test, both VMs rebooted, services active, health and records afterwards (T-57) | Done when: "come back by themselves after a reboot" | Zainab |
 | `09-remote-clients/` | Phone / other laptop: browser on `http://<LAN IP>:8080`, Status page, 8000 and 5432 refused, `smoke.sh` from another laptop (T-56, T-58) | Integration + client IP, from outside | Ali, Zainab, Zoha |
 | `10-database/` | Phase 1 DB evidence redone on VM2: psql ciphertext vs browser, `$2b$` hashes, health false/true with PostgreSQL stopped (T-50, T-54) | (Phase 1 DB link, on the VMs) | Zoha |
+
+**Phase 3 evidence: `report/phase3/evidence/` (I-24) (Phase 3).** The rows follow Phase 3 PDF §6. All VM screenshots come from the deployment host and show the hostname.
+
+| Folder | What goes in it | PDF §6 row | Captured by |
+|---|---|---|---|
+| `01-tls/` | `curl -vk`, `openssl s_client`, `curl --cacert` without `-k`, 301 on port 80, TLS versions (T-63 to T-66) | TLS | Ali |
+| `02-cookie/` | `Secure`, `HttpOnly`, `SameSite` in `curl -v` and in the browser dev tools; `/whoami` with the real client (T-67, T-68) | Cookie | Zainab |
+| `03-rate-limit/` | Loop of 20 with 429s, matching Nginx log lines, the message on the Login page (T-69) | Rate limit | Ali |
+| `04-app-vs-firewall/` | 401/403 from the app and a timeout from the firewall, same target (T-73) | App vs firewall block | Zainab |
+| `05-firewall/` | `ufw status verbose` and `numbered` of both VMs, `nmap` before and after, the test table, remote client on 8443, reboot (T-70 to T-72, T-74, T-75) | Firewall | Ali, Zainab |
+| `06-docker-setup/` | Docker VM addresses and version, `docker compose up`, `docker compose ps`, image checks (T-76, T-77, T-84) | Docker | Ali, Zoha |
+| `07-docker-inspect/` | Every inspect command with one line on what it shows (T-78 to T-81) | Docker | Zoha |
+| `08-docker-tests/` | Login, 429, 401/403 and `smoke.sh` on Docker; data survives; start-up time and resources (T-82, T-83, T-86) | Docker + "Done when" | Zainab, Zoha |
+| `09-break-and-fix/` | For each fault: the symptom, the tool that found it, and the working app after the fix; the filled table (T-85) | Break and fix | All |
 
 ### 9.5 Git workflow
 
@@ -1587,6 +2438,16 @@ Step-by-step commands for all of this (setup, daily loop, merging into `main`, f
 | PostgreSQL `listen_addresses` | Which addresses the server accepts connections on | Zoha | [Connection settings](https://www.postgresql.org/docs/16/runtime-config-connection.html) |
 | `pg_hba.conf`, scram-sha-256 | Who may log in to Postgres from where, and the password check method | Zoha | [pg_hba.conf](https://www.postgresql.org/docs/16/auth-pg-hba-conf.html), [Password auth](https://www.postgresql.org/docs/16/auth-password.html) |
 | Tailscale (optional) | A private network over the internet, for a teammate's laptop in another home | Ali | [Tailscale: install](https://tailscale.com/kb/1017/install) |
+| TLS handshake, certificate, CN and SAN (Phase 3) | How client and server agree on keys, and how the client checks the name | Ali | Kurose & Ross ch. 8.6; `man openssl-req`; [Nginx HTTPS servers](https://nginx.org/en/docs/http/configuring_https_servers.html) |
+| Certificate Authority, self-signed (Phase 3) | Who vouches for a certificate, and why ours gives a warning | Ali | [Let's Encrypt: how it works](https://letsencrypt.org/how-it-works/) |
+| Leaky bucket, `limit_req` (Phase 3) | How Nginx limits requests per client | Ali | [Nginx limit_req module](https://nginx.org/en/docs/http/ngx_http_limit_req_module.html) |
+| Trusted proxy headers (Phase 3) | When the backend may believe `X-Forwarded-*` | Zainab | [Uvicorn settings](https://www.uvicorn.org/settings/), [gunicorn settings](https://docs.gunicorn.org/en/stable/settings.html) |
+| Stateful firewall, UFW, rule order (Phase 3) | Deny by default, first match wins, replies are allowed | Ali, Zainab | `man ufw`; Kurose & Ross ch. 8.9 |
+| `nmap` states: open, closed, filtered (Phase 3) | What a scan says about a port | Ali, Zainab | [nmap port scanning basics](https://nmap.org/book/man-port-scanning-basics.html) |
+| Dockerfile, image, container (Phase 3) | Packing the backend so it runs from the image alone | Zainab | [Dockerfile reference](https://docs.docker.com/reference/dockerfile/) |
+| Compose, volumes, `depends_on` (Phase 3) | Starting three containers in the right order and keeping the data | Zoha | [Compose file reference](https://docs.docker.com/reference/compose-file/) |
+| Bridge networks, Docker DNS, DNAT (Phase 3) | How containers find each other, and how port 443 is published | Zoha | [Docker bridge network](https://docs.docker.com/engine/network/drivers/bridge/), [Docker packet filtering](https://docs.docker.com/engine/network/packet-filtering-firewalls/) |
+| Bottom-up troubleshooting (Phase 3) | Check link/IP, then transport, then application | All | PDF Figure 5; §5.26 |
 
 ---
 
@@ -1809,6 +2670,108 @@ Progress ticks are kept in [TASK_ORDER.md](TASK_ORDER.md). Every member installs
 
 **If something is not done:** same rule as Phase 1. The owner says so at once, a teammate helps, and we drop Could, then Should items (§4.2) before any Must.
 
+### 11.8 Phase 3 roles and interfaces (Phase 3)
+
+Same rule as before: each person owns one area from start to finish, tests it, captures its evidence and writes its report part. Task IDs continue (A15, G15, Z15 …). Every member must also understand the other two areas, because in the viva each of us is questioned alone on any part.
+
+| Member | ID prefix | Phase 3 area | What they own |
+|---|---|---|---|
+| **Ali Zafar Awan** | `A` | VM1 security, Docker VM, submission | Certificate and HTTPS, 301, login rate limit, UFW on VM1, `nmap` scans, Docker VM, `web` container, final check, joining the report, PDF and ZIP |
+| **Zainab Tariq** | `G` | VM2 security, `api` container | `COOKIE_SECURE`, `--forwarded-allow-ips`, cookie evidence, UFW on VM2, firewall test table, app vs firewall block, `backend/Dockerfile`, security tests on Docker |
+| **Zoha Sohail** | `Z` | Compose, `db` container, Docker networking | `docker-compose.yml`, `db` with its volume, Docker inspect evidence, comparison table, evidence folders, README parts |
+| **All three** | | Break and fix | Inject 3 faults, fix 3 faults, record them |
+
+**Interfaces to agree on in the Phase 3 kickoff:**
+
+| ID | Interface | Where it is written |
+|---|---|---|
+| I-19 | Docker VM name and IP, names in the host's `/etc/hosts`, port forward 8443 | §5.20 |
+| I-20 | Certificate names and paths: `/etc/nginx/tls/web.crt` and `web.key` on VM1 and in the `web` container; `certs/` on the Docker VM | §7.17, §7.22 |
+| I-21 | Rate limit values: `5r/m`, `burst=3 nodelay`, status 429, JSON body | §7.17 |
+| I-22 | Firewall rules and the admin IP `192.168.20.1` | §5.23 |
+| I-23 | Compose names: services `web`, `api`, `db`; network `lab-net`; volume `db-data`; keys in `.env` | §5.24, §7.22 |
+| I-24 | Phase 3 evidence folders and file names | §9.4, NFR-NAME-06 |
+| I-25 | Break and fix: who injects for whom, the rules, how to do it from three homes | §5.26, §7.24, OD-20 |
+| I-26 | Names of the final PDF and ZIP, and who uploads | OD-21, §7.25 |
+
+### 11.9 Phase 3 task list per member (Phase 3)
+
+Progress ticks are kept in [TASK_ORDER.md](TASK_ORDER.md).
+
+#### Ali Zafar Awan — `A` (Phase 3)
+
+| ID | Task | Done when |
+|---|---|---|
+| A15 | HTTPS on VM1 (§7.17): certificate, `deploy/nginx/lab.conf` with 443 and the 301, `X-Forwarded-Proto`, port forward 8443, `certs/`, `*.key`, `*.crt` in `.gitignore`; merge to `main`. Tell the group: "HTTPS is on" | T-63 to T-66 pass; files in `01-tls/` |
+| A16 | Login rate limit (§7.19): `limit_req`, status 429 with a JSON body, loop of 20, Nginx log lines; merge | T-69 passes; files in `03-rate-limit/` |
+| A17 | Firewall on VM1 (§7.20): `nmap` of **both** VMs before any rule, then UFW on VM1, then `nmap` of VM1 again; `deploy/ufw/vm1-ufw-status.txt`; merge. Tell the group: "before-scans are done" | T-70 passes, T-71 for VM1; files in `05-firewall/` |
+| A18 | Docker VM (§7.21) with `deploy/netplan/60-lab-docker.yaml`, and the `web` container: `deploy/web/Dockerfile`, `deploy/web/lab.conf`; merge | T-76 passes; the `web` image builds |
+| A19 | Break and fix: inject 3 faults for Zainab, fix Zoha's 3 | Ali's rows in the table are filled (T-85) |
+| A20 | Final check: rules and configs are back to normal, reboot of all VMs, `smoke.sh` on both deployments, remote client on 8443, PDF §9 "Done when" row by row, no secrets | T-74, T-75, T-86, T-88 pass |
+| A21 | Write `report/phase3/parts/ali.md` (TLS, rate limit, UFW on VM1, Docker VM, `web`, Q1, Q2, Q4, own contribution statement); join the three parts; make the PDF and the ZIP (§7.25) | T-89 passes except the upload |
+| A22 | (Could) Bonus: ModSecurity + OWASP Core Rule Set | T-90 passes |
+
+#### Zainab Tariq — `G` (Phase 3)
+
+| ID | Task | Done when |
+|---|---|---|
+| G15 | Backend behind HTTPS on VM2 (§7.18): `--forwarded-allow-ips` in the systemd unit, `COOKIE_SECURE=true`, cookie flags in `curl -v` and dev tools, `/whoami` with the real client; merge | T-67, T-68 pass; files in `02-cookie/` |
+| G16 | Firewall on VM2 (§7.20): UFW, `nmap` of VM2 after, the 7-row test table, 401 vs timeout for the same target, `deploy/ufw/vm2-ufw-status.txt`; merge | T-71, T-72, T-73 pass; files in `04-` and `05-` |
+| G17 | `api` container (§7.22): `backend/Dockerfile`, `.dockerignore`; image runs from itself, as user `minicf`; merge. Tell the group: "api image is in" | The image builds and gunicorn starts |
+| G18 | Security tests on the Docker deployment (§7.23): login and cookie, 429, 401/403 | T-82 passes; files in `08-docker-tests/` |
+| G19 | Break and fix: inject 3 faults for Zoha, fix Ali's 3 | Zainab's rows in the table are filled (T-85) |
+| G20 | Write `report/phase3/parts/zainab.md` (cookie, trusted proxy, UFW on VM2, firewall table, app vs firewall, `api` image, Q3, Q5, Q6, Q7, own contribution statement); viva prep | Part done; can explain deny vs reject and closed vs filtered |
+| G21 | (Could) Bonus: TLS between VM1 and VM2 with `tcpdump` | T-91 passes |
+
+#### Zoha Sohail — `Z` (Phase 3)
+
+| ID | Task | Done when |
+|---|---|---|
+| Z15 | `report/phase3/evidence/` with the 9 subfolders; `docker-compose.yml` with `db`, `db-data`, `lab-net`, `depends_on`, health checks, only `443:443`; `mini-cloudflare/.env.example`; merge. Can be written and tried on your own laptop | `docker compose config` shows no error; `db` starts and is healthy |
+| Z16 | Bring the app up on the Docker VM and inspect it (§7.22, §7.23), on a call with Ali: networks, names, bridge, iptables, closed ports; `nmap` of VM1 and VM2 from the Docker VM | T-77 to T-81 and T-84 pass; files in `06-` and `07-`, one line of explanation each |
+| Z17 | Data survives a restart; measure start-up time and resources; fill the VMs vs Docker comparison table | T-83 passes; table has one sentence per cell |
+| Z18 | README parts "HTTPS and firewall" and "Docker"; merge | T-87 passes |
+| Z19 | Break and fix: inject 3 faults for Ali, fix Zainab's 3 | Zoha's rows in the table are filled (T-85) |
+| Z20 | Write `report/phase3/parts/zoha.md` (compose, network, volume, inspect output, comparison table, Q8, Q9, own contribution statement); viva prep | Part done; can explain Docker DNS and DNAT |
+
+**Answers to Phase 3 Q1–Q9:** Q1 (TLS version, cipher, certificate), Q2 (self-signed, CA) and Q4 (port 80) → Ali; Q3 (the plain HTTP hop), Q5 (deny vs reject, replies, rule order), Q6 (closed, then filtered) and Q7 (two protections for the database) → Zainab; Q8 (names on a user-defined network) and Q9 (what NAT does to a packet for port 443) → Zoha.
+
+### 11.10 Phase 3 task dependencies (Phase 3)
+
+"Nothing" means the task can start right after the Phase 3 kickoff.
+
+| Task | Waits for | Why |
+|---|---|---|
+| A15 | Nothing | First security task; everything on the VMs builds on HTTPS |
+| G17 | Nothing | Needs only the backend code |
+| Z15 | Nothing | `db`, the network and the volume need no other image |
+| A16 | A15 | Same Nginx file |
+| G15 | A15 | A `Secure` cookie needs HTTPS first |
+| A17 | A15 | Port 443 must be open for the "before" scan |
+| A18 | A16 | The `web` container uses the same TLS and rate limit config |
+| G16 | A17, G15 | The "before" scans must be saved first; the backend must be final |
+| Z16 | A18, G17, Z15 | Needs the Docker VM, both images and the compose file |
+| G18 | G15, Z16 | Same tests as on VM1, now on the running Docker deployment |
+| Z17 | Z16 | Needs the running Docker deployment |
+| Z18 | G16, Z16 | The README describes the finished setup |
+| A19, G19, Z19 | A16, G16 | Faults go into the finished VM deployment, after its evidence is saved |
+| A20 | G18, Z17, Z18, A19, G19, Z19 | The final check runs when all faults are fixed and all parts are merged |
+| G20 | G18, G19 | The report needs these results |
+| Z20 | Z17, Z19 | The report needs these results |
+| A21 | A20 to start; G20 and Z20 before the join | Writes own part first, then joins all three |
+| A22, G21 (Could) | A20 | Bonus work must not break the graded setup |
+
+**Critical chain:** `A15 → A16 → A18 → Z16 → G18 → A20 → A21` (the firewall chain `A15 → A17 → G16 → A19/G19/Z19` runs beside it and joins at A20).
+
+### 11.11 Phase 3 halfway mark (Phase 3)
+
+- [ ] The app opens at `https://bscs25020-web`, and `curl --cacert` works without `-k` (A15, G15).
+- [ ] The login loop gives 429 (A16).
+- [ ] UFW is on for both VMs, the "before" and "after" scans are saved, and the test table is filled (A17, G16).
+- [ ] `docker compose up` brings the app up on `192.168.20.30` (A18, G17, Z15, Z16).
+
+**If something is not done:** same rule as before. The owner says so at once, a teammate helps, and we drop Could, then Should items (§4.3) before any Must.
+
 ---
 
 ## 12. Milestones
@@ -1837,6 +2800,19 @@ The milestones are listed in the order they must be reached.
 | P2-M4 Deployed | Latest `main` on both VMs of the deployment host; remote clients work |
 | P2-M5 Evidence complete | `smoke.sh` through VM1 passes from the host and from another laptop; reboot test passed; every PDF §4 row has a file |
 | P2-M6 Ready to submit | `report/phase2/report.md` joined, Q1–Q5 answered, demo rehearsed |
+
+**Phase 3 milestones (Phase 3):**
+
+| Milestone | What is true |
+|---|---|
+| P3-M0 Prepared | Phase 2 works from `main` on the deployment host; enough disk and RAM for a third VM; `nmap` installed; TA questions OD-20 to OD-22 asked |
+| P3-M1 Kickoff done | Interfaces I-19 to I-26 agreed |
+| P3-M2 HTTPS on | A15 and G15 merged; login works over HTTPS |
+| **P3-M3 HALFWAY** | See §11.11 |
+| P3-M4 Docker tested | Inspect evidence, security tests and comparison table done |
+| P3-M5 Faults done | 9 faults injected, fixed and recorded; deployment back to normal |
+| P3-M6 Evidence complete | A20 passed; every PDF §6 row has a file |
+| P3-M7 Submitted | PDF and ZIP checked and uploaded; every member ready for the viva |
 
 ---
 
@@ -1918,6 +2894,42 @@ T-36 to T-44 run in development (`npm run dev` + the Phase 1 backend on `127.0.0
 | T-61 | Evidence complete | Walk the 10 Phase 2 evidence folders against §9.4, PDF §4 and PDF §6 | Every row has a file; every VM screenshot shows the hostname | Ali | FR-EVID-05, 06, NFR-EVID-01 | |
 | T-62 | (Could) Option B | Two laptops together, bridged adapters (§5.17): VM1 → VM2 ping and `curl http://api.lab.local:8000/api/v1/health`; laptop X opens `http://192.168.20.10` | Works with the same IPs; captioned "Option B" | Ali | FR-VM-08 | |
 
+### 13.3 Phase 3 tests (Phase 3)
+
+All tests run on the deployment host. Evidence goes into `report/phase3/evidence/` (§9.4). `B` is `https://bscs25020-web/api/v1`.
+
+| ID | Test | Steps | Expected result | Owner | Req | Pass/Fail |
+|---|---|---|---|---|---|---|
+| T-63 | Certificate and handshake | `curl -vk https://192.168.20.10/api/v1/health`; `openssl s_client -connect 192.168.20.10:443`; VM1: `ls -l /etc/nginx/tls` | TLS 1.3 or 1.2; subject = issuer = `CN=bscs25020-web`; SAN has the name and the IP; `web.key` is `-rw-------` | Ali | FR-TLS-01, 02, 06 | |
+| T-64 | Trusted without `-k` | `curl -v --cacert web.crt $B/health`; then the same without `--cacert` | 200 and "SSL certificate verify ok"; then `curl: (60)` | Ali | FR-TLS-01 | |
+| T-65 | Only TLS 1.2 and 1.3 | `nmap --script ssl-enum-ciphers -p 443 192.168.20.10` | Only `TLSv1.2` and `TLSv1.3` listed | Ali | FR-TLS-02 | |
+| T-66 | Port 80 | `curl -I http://192.168.20.10/sites` | `301`, `Location: https://192.168.20.10/sites` | Ali | FR-TLS-03 | |
+| T-67 | Cookie flags | `curl -v` login; browser dev tools → Cookies | `HttpOnly`, `Secure`, `SameSite=Strict` in both | Zainab | FR-TLS-04 | |
+| T-68 | Backend trusts VM1 only | `curl --cacert web.crt $B/whoami`; `curl -sI -X GET --cacert web.crt $B/sites/`; on VM1: `curl http://192.168.20.20:8000/api/v1/whoami` | `client_ip 192.168.20.1`; `Location: https://...`; from VM1 directly `client_ip 192.168.20.10` | Zainab | FR-TLS-05 | |
+| T-69 | Login rate limit | Wait a minute; loop of 20 wrong logins; VM1: `grep "limiting requests"` in the Nginx error log; Login page in the browser | 4 × `401`, then `429`; matching log lines; the page shows "Too many login attempts" | Ali | FR-RATE-01, 02, 03 | |
+| T-70 | `nmap` before UFW | Host: `nmap -Pn -p 22,80,443,8000,5432` for both VMs | As the "before" rows in §5.23; 5432 `closed` | Ali | FR-FW-04 | |
+| T-71 | UFW on, `nmap` after | Both VMs: `ufw status verbose` and `numbered`; same scans again; Should: also from the Docker VM | Rules as in §5.23; blocked ports `filtered`; from the Docker VM 22 is `filtered` too | Ali (VM1), Zainab (VM2), Zoha (Docker VM scan) | FR-FW-01 to 04 | |
+| T-72 | Firewall test table | The 7 rows of §5.23 | "Observed" matches "Expected" in every row | Zainab | FR-FW-05 | |
+| T-73 | App block vs firewall block | `curl -i -m 5 http://192.168.20.20:8000/api/v1/admin/users` from VM1, then from the host | VM1: `401` with JSON; host: timeout | Zainab | FR-FW-06 | |
+| T-74 | Remote client | Phone or another laptop: `https://<LAN IP>:8443`; also 8080, 8000 and 5432 | App works after the warning; the other ports do not | Ali | FR-TLS-07 | |
+| T-75 | Reboot | Reboot VM1 and VM2; `ufw status`, `/health`, open the list | UFW active, `database: true`, records still there | Ali | FR-FW-01, NFR-REL-08 | |
+| T-76 | Docker VM | `hostnamectl`, `ip -br addr`, `docker version`, `sudo ufw status`; ping from the host | `bscs25020-docker`, `192.168.20.30/24`; Docker Engine; UFW inactive | Ali | FR-DOCK-01 | |
+| T-77 | Compose up | `docker compose up -d --build`; `docker compose ps`; `curl -k https://localhost/api/v1/health`; host: `curl --cacert docker.crt https://bscs25020-docker/api/v1/health` | `db` and `api` healthy, `web` up; `database: true` both times | Zoha | FR-DOCK-02, 03, 04 | |
+| T-78 | Docker network | `docker network ls`; `docker network inspect lab-net` | `lab-net` is a bridge; subnet, gateway and three container IPs noted | Zoha | FR-DOCK-07, 09 | |
+| T-79 | Names in Docker | `docker compose exec web getent hosts api`, then `db` | Each name gives that container's IP | Zoha | FR-DOCK-09 | |
+| T-80 | Bridge and DNAT | `ip addr show`; `sudo iptables -t nat -L -n -v` | `br-…` has the gateway IP; a DNAT rule for port 443 to `web` | Zoha | FR-DOCK-09 | |
+| T-81 | Closed ports on Docker | Docker VM: `nc -vz 192.168.20.30 8000` and `5432`; host: `nmap -Pn -p 22,80,443,8000,5432 192.168.20.30` | Refused; `nmap` shows 443 (and the VM's own 22) open, the rest closed | Zoha | FR-DOCK-08 | |
+| T-82 | Security tests on Docker | T-67 and T-69 against `https://bscs25020-docker`; `/admin/users` without a cookie, as user, as admin | Same flags; `429` after 4; 401, 403, 200 | Zainab | FR-DOCK-10 | |
+| T-83 | Data survives, comparison | Add a site; `docker compose down`, `up -d`; list again; measure start-up time and resources | Site still there; comparison table filled with our own numbers | Zoha | FR-DOCK-05, 11 | |
+| T-84 | Image runs alone | `docker inspect` of `api` (mounts); `docker compose exec api ls -a`; `docker compose exec api id`; start with an empty `DB_PASSWORD` | No mounts; no `.env` in the image; user `minicf`; Compose stops with "set DB_PASSWORD in .env" | Zoha | FR-DOCK-04, 06 | |
+| T-85 | Break and fix | 9 rounds as in §7.24 | 9 filled rows; no fault used twice by the same member | All | FR-BF-01, 02, 03 | |
+| T-86 | Back to normal | `smoke.sh` on both deployments over HTTPS; `ufw status` again | 14 × PASS twice; rules as in §5.23 | Ali | FR-BF-04 | |
+| T-87 | README works | Someone other than the author follows the new README parts | HTTPS works, and `docker compose up` gives the app | Zainab (checks) | FR-EVID-10 | |
+| T-88 | Evidence complete | Walk the 9 folders against §9.4, PDF §6 and PDF §9; `git ls-files \| grep -E "\.env$\|\.key$\|\.crt$"` | Every row has a file; no secret or key in Git | Ali | FR-EVID-08, 09, FR-TLS-06 | |
+| T-89 | Submission | Build the ZIP (§7.25), list it, unpack it in a new folder; open the PDF | Right names; everything the PDF asks for is inside; no secrets, keys or `node_modules`; uploaded once | Ali | FR-SUB-01, 02, 03 | |
+| T-90 | (Could) ModSecurity | Request with `' OR 1=1 --` | `403`; normal use still works | Ali | Bonus | |
+| T-91 | (Could) TLS to VM2 | `tcpdump` on VM2 before and after | Readable, then unreadable; Nginx verifies the certificate | Zainab | Bonus | |
+
 ---
 
 ## 14. Risks & Limitations
@@ -1937,7 +2949,7 @@ T-36 to T-44 run in development (`npm run dev` + the Phase 1 backend on `127.0.0
 | R-09 | Zoha or Zainab has no second device at home | Low | Medium | Borrow a family member's phone or laptop on the same Wi-Fi; else Tailscale (§5.3) |
 | R-10 | TA does not accept Mini Cloudflare or a 3-person group | Low | High | Ask early (OD-01, OD-02); sites already act as form records |
 | R-11 | A member cannot explain their part in the viva | Medium | High | Everyone writes their own report part; final rehearsal |
-| R-12 (Phase 2) | VMs not installed before starting (the Ubuntu install alone takes about 30 min per VM) | Medium | High | P2-M0 check before the kickoff; install both VMs in parallel |
+| R-12 (Phase 2) | VMs not installed before starting (the Ubuntu install is slow) | Medium | High | P2-M0 check before the kickoff; install both VMs in parallel |
 | R-13 (Phase 2) | A laptop is too weak for two VMs (RAM, disk) | Low | High | 8 GB RAM is enough (VM1 1 GB, VM2 1.5 GB); lower VM1 to 768 MB; worst case, that member works on the deployment host over a screen-share call |
 | R-14 (Phase 2) | Linux: VirtualBox refuses `192.168.20.x` for the host-only network, or Secure Boot blocks its modules | High | Medium | `/etc/vbox/networks.conf` (§7.10); sign the modules or turn Secure Boot off |
 | R-15 (Phase 2) | `192.168.20.0/24` clashes with the home Wi-Fi | Low | High | Check `ip route` / `ipconfig` before starting; tell the group in the kickoff |
@@ -1951,6 +2963,16 @@ T-36 to T-44 run in development (`npm run dev` + the Phase 1 backend on `127.0.0
 | R-23 (Phase 2) | Option B: the Wi-Fi drops bridged VM traffic | Medium | Low | Phone hotspot or Ethernet; else stay on Option A (B is only a Could) |
 | R-24 (Phase 2) | Conflicts in shared files (`router.js`, `requirements.txt`) | Low | Medium | One owner each; Zainab creates all stubs in G9 and adds `gunicorn` there |
 | R-25 (Phase 2) | The phone's own IP does not show up (some VirtualBox versions show `10.0.2.2`; Ali's shows the real IP) | Low | Low | Explain it in Q4; if the TA wants the phone's IP, add a bridged adapter to VM1 (OD-18) |
+| R-26 (Phase 3) | A wrong firewall rule cuts off SSH | Medium | Low | SSH rule before `enable`; work in the VM console; keep one session open |
+| R-27 (Phase 3) | `COOKIE_SECURE=true` before HTTPS works, so nobody can log in | Medium | Medium | A15 before G15 (§5.21) |
+| R-28 (Phase 3) | The "before" `nmap` scan is forgotten | Medium | Medium | G16 waits for A17; if it happens, `sudo ufw disable`, scan, enable again |
+| R-29 (Phase 3) | The rate limit blocks our own tests and `smoke.sh` | Medium | Low | Wait a minute between login tests |
+| R-30 (Phase 3) | The laptop is too weak for three VMs, or the disk is full | Medium | High | Shut down VM1 and VM2 during Docker work; check disk space at the kickoff |
+| R-31 (Phase 3) | The first Docker build is slow or fails on a weak connection | Medium | Medium | Pull the images early in A18 |
+| R-32 (Phase 3) | A fault cannot be undone | Low | High | Snapshots before the first fault (§7.24) |
+| R-33 (Phase 3) | Break and fix is hard to do from three homes | Medium | High | Meet once in person, or remote control of the deployment host while the fixer looks away (OD-20) |
+| R-34 (Phase 3) | A key or `.env` gets into the repo or the ZIP | Low | High | `.gitignore` in A15; `git archive`; check in T-88 and T-89 |
+| R-35 (Phase 3) | Everything runs on one laptop, and it fails | Low | High | All files in Git; export the three VMs (`.ova`) to another disk after the halfway mark |
 
 ### 14.2 Limitations (state these honestly in the report)
 
@@ -1971,6 +2993,17 @@ T-36 to T-44 run in development (`npm run dev` + the Phase 1 backend on `127.0.0
 - The VMs do not start when the laptop boots; someone starts them in VirtualBox, and then every service comes up by itself.
 - One VM per role: no redundancy, no database backups.
 - The frontend route guard only hides pages; the real checks are in the backend (401/403).
+
+**Phase 3 limitations (Phase 3):**
+
+- The certificate is self-signed: browsers warn, and only people who have `web.crt` can check it.
+- VM1 → VM2 is still plain HTTP on the lab network (unless we do the bonus).
+- The rate limit counts per IP address. Many people behind one address share it, and an attacker with many addresses gets around it.
+- Only login is limited, not register or change password.
+- The Docker VM has no firewall of its own, so its SSH port is open to the lab network.
+- The admin IP is the host laptop, so the TA's scan from that laptop shows port 22 open. The scan from the Docker VM shows it filtered.
+- The two deployments do not share data.
+- Still no token revocation, no backups and no redundancy.
 
 ---
 
@@ -1996,6 +3029,13 @@ T-36 to T-44 run in development (`npm run dev` + the Phase 1 backend on `127.0.0
 | OD-16 (Phase 2) | Can we use Docker instead of the VMs? | TA | **Answered 2026-12-11: no, VMs are compulsory.** The Docker design is kept in Appendix A for Phase 3 |
 | OD-17 (Phase 2) | Which remote client does each member use? | All three, in kickoff | Zoha and Zainab: own phone on the same Wi-Fi; Ali: a teammate's laptop over Tailscale, or a family laptop on the same Wi-Fi. Any member may use either option |
 | OD-18 (Phase 2) | If Nginx sees `10.0.2.2` through the port forward and not the phone's IP, is that enough for the "from outside" evidence? (Not needed on Ali's laptop: it shows the phone's IP.) | TA | Yes, and we explain why; if not, add a bridged adapter to VM1 (§5.16) |
+| OD-19 (Phase 3) | Does every member build the Phase 3 setup on their own laptop? | All three, in kickoff | No. The graded work is on the deployment host (Ali's laptop), with everyone taking part; your own copy is optional practice |
+| OD-20 (Phase 3) | Break and fix is written for two partners (6 faults). With three members, how many, and may the injector use remote control if we cannot meet? | TA | 3 per member = 9 faults, in the circle Ali → Zainab → Zoha → Ali; in person if possible, else remote control of the deployment host |
+| OD-21 (Phase 3) | The file name has two roll numbers. What do three members use? | TA | `Project01_BSCS25020_BSCS25042_BSCS25086` (.pdf and .zip) |
+| OD-22 (Phase 3) | Is the final PDF only Phase 3, or all three phases in one file? | TA | One file with Phase 1, 2 and 3, because the PDF asks for "all evidence, answers" |
+| OD-23 (Phase 3) | What is the Phase 3 deadline and the viva date? | Course / TA | Not confirmed yet |
+| OD-24 (Phase 3) | Redirect port 80 or close it? | All three | Redirect with 301 (§7.17) |
+| OD-25 (Phase 3) | Do we do the two bonus tasks? | All three | Only after A20 passes |
 
 ---
 
@@ -2070,11 +3110,48 @@ T-36 to T-44 run in development (`npm run dev` + the Phase 1 backend on `127.0.0
 | vue-router | Vue's library that maps URLs to views |
 | `X-Real-IP` / `X-Forwarded-For` | Headers Nginx adds to tell the backend the original client's IP |
 
+**Phase 3 terms (Phase 3):**
+
+| Term | Meaning |
+|---|---|
+| Admin IP | The one address that may use SSH on VM1 and VM2 (`192.168.20.1`) |
+| Bridge network | A virtual switch inside one machine that connects containers (`lab-net`) |
+| CA (Certificate Authority) | An organisation browsers trust to check who owns a name and sign its certificate |
+| Certificate | A file with a name, a public key, dates and a signature; the server shows it in the TLS handshake |
+| Cipher suite | The set of algorithms client and server agree on for a TLS connection |
+| Closed / filtered (`nmap`) | Closed: the machine answers that nothing listens. Filtered: no answer, a firewall dropped the packet |
+| CN / SAN | Names in a certificate. Clients today check the SAN (Subject Alternative Name) |
+| Compose | Docker's tool to describe and start several containers from one file |
+| Container | A running copy of an image, with its own processes and network, sharing the host's kernel |
+| Defence in depth | Several protections for the same thing, so one mistake is not enough |
+| DNAT | Rewriting the destination of a packet; Docker uses it to send host port 443 to the `web` container |
+| Docker Engine | The Docker service on Linux, without the Docker Desktop app |
+| Image | A read-only package with a program and everything it needs |
+| iptables | The Linux tool that holds the firewall and NAT rules |
+| Named volume | Docker storage that stays when a container is removed (`db-data`) |
+| `nmap` | A port scanner |
+| Rate limit | A maximum number of requests in a time; more get `429 Too Many Requests` |
+| Secure (cookie flag) | The browser sends the cookie over HTTPS only |
+| Self-signed | A certificate signed with its own key and not by a CA |
+| Stateful firewall | Remembers allowed connections, so replies need no rule |
+| TLS | The protocol that encrypts HTTPS and proves which server you reached |
+| UFW | "Uncomplicated Firewall": Ubuntu's simple tool for firewall rules |
+
 ---
 
-## Appendix A. Docker design kept for Phase 3 (not used in Phase 2)
+## Appendix A. Old Docker design (replaced in Phase 3)
 
-Before the TA's answer (OD-16) we planned Phase 2 on Docker. The TA requires VMs for Phase 2, so this design is **not** part of Phase 2. It is kept because Phase 3 moves the app into Docker (`nginx:stable`, `python:3.12-slim`, `postgres:16`), and it is a ready starting point then. Owners, tests and evidence for it will be planned in Phase 3.
+**Do not build from this appendix.** It is the plan from before we had the Phase 3 PDF. The design we use is in §5.24 and §7.22. The main differences:
+
+| Old design (this appendix) | Phase 3 design |
+|---|---|
+| Two networks with fixed container IPs (`lab`, `dbnet`) | One network `lab-net`; Docker gives out the IPs |
+| Port 80 published, plain HTTP | Only 443 published, HTTPS |
+| Nginx → `http://api.lab.local:8000` | Nginx → `http://api:8000` (Docker's own DNS) |
+| Own `db` image with `pg_hba.conf` | Plain `postgres:16` |
+| On each laptop, also with Docker Desktop | On the Docker VM, with Docker Engine |
+
+Before the TA's answer (OD-16) we planned Phase 2 on Docker. The TA requires VMs for Phase 2, so this design is **not** part of Phase 2. It was the starting point for the Phase 3 design and is kept as a record.
 
 The idea: three containers on two Docker networks. `lab` (`192.168.20.0/24`): `web` (Nginx + the Vue build, `192.168.20.10`, the only published port) and `api` (gunicorn, `192.168.20.20`). `dbnet` (`10.20.0.0/24`, internal, no way out): `api` (`10.20.0.20`) and `db` (PostgreSQL 16, `10.20.0.30`).
 
