@@ -11,7 +11,6 @@
 | **Document version** | 2.0 (adds Phase 2) |
 | **Status** | Phase 1 delivered · Phase 2 draft, for team review |
 | **Date** | 2026-12-09 |
-| **Timeline** | Each phase: 1 day, split into 4 work sessions of about 2 hours each |
 
 **One-line pitch:** a FastAPI backend where website owners register their sites (stored encrypted in PostgreSQL), plus a Python socket program that shows whether a client is connecting from the same PC (LOCAL) or from another PC on the network (REMOTE). **Phase 2** adds a Vue 3 frontend and deploys the app on **two VirtualBox VMs**: VM1 runs Nginx with the frontend and forwards `/api/` to VM2, which runs the backend and PostgreSQL. A phone or another laptop opens the app through the laptop.
 
@@ -53,7 +52,7 @@ This document says **what** we build in Phase 1 and Phase 2, **how** the parts t
 
 - The course wants us to show that we understand sockets, ports, IP addresses, local vs remote connections, and a secure client/server API.
 - Our final product (Mini Cloudflare) is a reverse proxy that sits in front of websites. Before the proxy can exist, we need user accounts, site records, a database and a secure API.
-- We have **one day** and we are beginners, so the plan must be small, clear and split fairly.
+- We are beginners, so the plan must be small, clear and split fairly.
 
 ### 1.3 Solution
 
@@ -91,7 +90,6 @@ Sara runs a small online shop at `http://127.0.0.1:5001`. She registers on Mini 
 | Site / record | One row in the `sites` table. The PDF calls these "form records". |
 | Server laptop | The laptop running the program under test |
 | Partner device | A second device on the same Wi-Fi as the server laptop, used to connect "from outside". For us it is the member's own phone (Termux on Android, a-Shell on iPhone), because we work from three different homes |
-| Session | One work block of about 2 hours. Each phase has 4 sessions in one day. |
 | Host laptop (Phase 2) | The member's own laptop that runs VirtualBox. On the lab network it is `192.168.20.1`. |
 | VM1 (Phase 2) | VirtualBox VM `bscs25020-web`, `192.168.20.10`: Nginx + the built frontend |
 | VM2 (Phase 2) | VirtualBox VM `bscs25020-api`, `192.168.20.20`: the backend under gunicorn + PostgreSQL on `127.0.0.1` |
@@ -308,7 +306,7 @@ flowchart LR
 
 Phase 1 has no routers or VLANs. **We work from three different homes**, so our laptops are never on one network. Instead, each member who runs a two-device test uses **their own phone on their own home Wi-Fi** as the partner device (OD-06). For the tests this is the same thing as a partner laptop: a second machine with its own LAN IP connects to the server laptop "from outside".
 
-Fill this table on the day (interface I-07) and copy the real values into the report. Fill in the IPs on the day, not earlier, because home routers can hand out new addresses.
+Fill this table just before testing (interface I-07) and copy the real values into the report. Do not fill in the IPs earlier, because home routers can hand out new addresses.
 
 | Member | Laptop OS | Network | Laptop LAN IP | Partner device | Partner IP | Two-device tests |
 |---|---|---|---|---|---|---|
@@ -320,7 +318,7 @@ Nobody borrows a teammate's laptop, so no time slots need booking (R-09).
 
 **Find the IPs.** Laptop: `ip a` (Linux), `ipconfig` (Windows) or `ipconfig getifaddr en0` (Mac). Phone: Settings → Wi-Fi → your network → IP address. Both usually look like `192.168.x.x` or `10.x.x.x` and should share the first three numbers.
 
-**Set up the phone (before the day, about 10 minutes):**
+**Set up the phone (before starting, about 10 minutes):**
 
 1. Connect the phone to the **same home Wi-Fi** as the laptop, and turn off mobile data so it cannot take another route.
 2. **Android:** install **Termux** from F-Droid (the Play Store version is out of date), then run `pkg install python curl netcat-openbsd`. **iPhone:** install **a-Shell** from the App Store (it has `python3` and `curl`).
@@ -1069,9 +1067,9 @@ The cookie is now set for `localhost:5173`, and your page's API calls work.
 
 **Through the Vite proxy the backend does not see your browser:** Vite makes the second connection, so `/whoami` shows `127.0.0.1` and says `local` in development. That is the same "two TCP connections" idea as Nginx (§5.14).
 
-### 7.10 VirtualBox and the two VMs (Phase 2, before the day, everyone)
+### 7.10 VirtualBox and the two VMs (Phase 2, everyone)
 
-Every member does this on their own laptop **before the day** (about 1 hour, mostly waiting for the installer).
+Every member does this on their own laptop **before starting Phase 2** (about 1 hour, mostly waiting for the installer).
 
 1. **Install** VirtualBox 7 and download the Ubuntu Server 24.04 LTS ISO. On Linux, add yourself to the `vboxusers` group and log in again. If Secure Boot blocks the VirtualBox kernel modules, follow the on-screen signing steps or turn Secure Boot off.
 2. **Linux hosts only:** VirtualBox allows only `192.168.56.0/21` for host-only networks unless told otherwise:
@@ -1392,9 +1390,9 @@ BASE=http://<laptop LAN IP>:8080/api/v1 bash scripts/smoke.sh # another laptop: 
 | OpenSSH: `ssh`, `scp` (Phase 2) | built in on Linux and Windows 10/11 | Copy code and builds to the VMs |
 | Tailscale (Phase 2, optional) | any | Remote test from a teammate's laptop in another home |
 
-**Install before the day:** Python 3.12+, Git, VS Code, PostgreSQL 16+, curl (and Git Bash on Windows). Zoha (repo owner) adds Ali and Zainab as collaborators; they accept the invite. Follow the one-time setup in [GIT_GUIDE.md](GIT_GUIDE.md).
+**Install before starting:** Python 3.12+, Git, VS Code, PostgreSQL 16+, curl (and Git Bash on Windows). Zoha (repo owner) adds Ali and Zainab as collaborators; they accept the invite. Follow the one-time setup in [GIT_GUIDE.md](GIT_GUIDE.md).
 
-**Install before the Phase 2 day:** Node.js 22 LTS, VirtualBox 7, the Ubuntu Server 24.04 ISO, and both VMs installed (§7.10). You need about 25 GB of free disk and 8 GB of RAM.
+**Install before starting Phase 2:** Node.js 22 LTS, VirtualBox 7, the Ubuntu Server 24.04 ISO, and both VMs installed (§7.10). You need about 25 GB of free disk and 8 GB of RAM.
 
 ### 9.2 Folder and file structure
 
@@ -1533,7 +1531,7 @@ The master doc puts `/health` and `/whoami` together in `routers/system.py`. We 
 | Rule | Detail |
 |---|---|
 | Branches | One long-lived personal branch each: `ali`, `zainab`, `zoha`. Nobody commits directly on `main`. |
-| Start of every session | `git switch main` → `git pull` → `git switch <your-branch>` → `git merge main` |
+| Every time you start work | `git switch main` → `git pull` → `git switch <your-branch>` → `git merge main` |
 | Merging into `main` | No pull requests: when a task works, merge `main` into your branch and test it, then `git switch main` → `git pull` → `git merge <your-branch>` → `git push`. Each member merges only their own work. |
 | One merge at a time | Say "merging" in the group chat before merging, and "merged" after. Everyone then merges `main` into their branch. |
 | Secrets | Never commit `.env`. Share nothing secret in the chat. Each member makes their own keys. |
@@ -1602,7 +1600,7 @@ Each person owns one area from start to finish, does hands-on coding **and** tes
 | **Member 2: Zainab Tariq** (BSCS25086) | `G` | Records and database | Postgres setup on `127.0.0.1`, `schemas_sites.py`, sites CRUD + `/records` with Fernet, admin routes, `/health`, all database evidence, status-code evidence |
 | **Member 3: Zoha Sohail** (BSCS25020) | `Z` | Sockets and network tests | `server.py`, `client.py`, the 4 socket tests, `/whoami`, `smoke.sh`, evidence folder, README, joining the report |
 
-### Interfaces to agree on in the kickoff (first 15 minutes of Session 1)
+### Interfaces to agree on in the kickoff
 
 All three agree on these before anyone writes code. After that, each person can work alone.
 
@@ -1621,48 +1619,48 @@ All three agree on these before anyone writes code. After that, each person can 
 
 ### 11.1 Task list per member
 
-Each task takes 20–90 minutes. "Est." is a rough guess. Progress ticks are kept in [TASK_ORDER.md](TASK_ORDER.md).
+Progress ticks are kept in [TASK_ORDER.md](TASK_ORDER.md).
 
 #### Ali Zafar Awan — `A`
 
-| ID | Task | Session | Est. | Done when |
-|---|---|---|---|---|
-| A1 | Repo skeleton: `.gitignore` (first), folders with `.gitkeep`, `requirements.txt`, `backend/.env.example`, empty router stubs (`auth`, `sites`, `admin`, `health`, `whoami`), merged to `main` | 1 | 30 min | Teammates can pull `main` and see the folders |
-| A2 | Create own local DB (§7.1), own `.env`; write `config.py` (stop on missing secret), `db.py` (`get_db`, 3 s timeout), `models.py` (`User`, `Site`) | 1 | 45 min | Tables appear in psql with `\dt` |
-| A3 | `security.py` (the 6 helpers) and `deps.py` (`current_user` 401, `require_admin` 403) | 1 | 45 min | `create_token` and `encrypt_text` work from a Python shell |
-| A4 | `main.py` (JSON shape, 422→400, 404/500 handlers, include all routers under `/api/v1`) and `scripts/seed_admin.py`; merged to `main` | 2 | 45 min | `/docs` loads on `main`; seed run twice makes one admin |
-| A5 | `schemas_auth.py`; `POST /auth/register`, `/auth/login` (cookie), `/auth/logout` | 2 | 45 min | Register 201, login sets cookie, wrong password 401 |
-| A6 | `POST /auth/change-password`, `GET /auth/me`; full cookie-jar test; save `curl -v` cookie flags and decoded JWT to `06-jwt/`; merge to `main` | 2 | 45 min | T-12 to T-19 and T-29 pass |
-| A7 | Integration check on merged `main`: admin route 200/403/401 outputs, secrets check, `git shortlog -sn` | 3 | 45 min | T-26, T-30, T-32 pass; outputs saved |
-| A8 | Write `report/phase1/parts/ali.md` (backend setup, REST format, auth flow, JWT signed vs encrypted, cookie flags, known weaknesses); viva prep | 4 | 60 min | Part done; can explain 401 vs 403, cookie, JWT |
+| ID | Task | Done when |
+|---|---|---|
+| A1 | Repo skeleton: `.gitignore` (first), folders with `.gitkeep`, `requirements.txt`, `backend/.env.example`, empty router stubs (`auth`, `sites`, `admin`, `health`, `whoami`), merged to `main` | Teammates can pull `main` and see the folders |
+| A2 | Create own local DB (§7.1), own `.env`; write `config.py` (stop on missing secret), `db.py` (`get_db`, 3 s timeout), `models.py` (`User`, `Site`) | Tables appear in psql with `\dt` |
+| A3 | `security.py` (the 6 helpers) and `deps.py` (`current_user` 401, `require_admin` 403) | `create_token` and `encrypt_text` work from a Python shell |
+| A4 | `main.py` (JSON shape, 422→400, 404/500 handlers, include all routers under `/api/v1`) and `scripts/seed_admin.py`; merged to `main` | `/docs` loads on `main`; seed run twice makes one admin |
+| A5 | `schemas_auth.py`; `POST /auth/register`, `/auth/login` (cookie), `/auth/logout` | Register 201, login sets cookie, wrong password 401 |
+| A6 | `POST /auth/change-password`, `GET /auth/me`; full cookie-jar test; save `curl -v` cookie flags and decoded JWT to `06-jwt/`; merge to `main` | T-12 to T-19 and T-29 pass |
+| A7 | Integration check on merged `main`: admin route 200/403/401 outputs, secrets check, `git shortlog -sn` | T-26, T-30, T-32 pass; outputs saved |
+| A8 | Write `report/phase1/parts/ali.md` (backend setup, REST format, auth flow, JWT signed vs encrypted, cookie flags, known weaknesses); viva prep | Part done; can explain 401 vs 403, cookie, JWT |
 
 #### Zainab Tariq — `G`
 
-| ID | Task | Session | Est. | Done when |
-|---|---|---|---|---|
-| G1 | Create the `minicf` DB user and database (§7.1), confirm `listen_addresses = 'localhost'`, help Ali and Zoha if their Postgres setup fails | 1 | 30 min | `psql -h 127.0.0.1 -U minicf minicf` opens |
-| G2 | `schemas_sites.py`: `SiteCreate`, `SiteUpdate`, `SiteOut` (masked secret) | 1 | 30 min | Bad slug / `ftp://` URL rejected in a Python shell |
-| G3 | Pull foundation, own `.env`, run the server; insert test users in psql and make tokens with `create_token` | 2 | 30 min | `curl -b "token=..." .../sites` reaches the sites route |
-| G4 | `routers/sites.py`: POST, GET list (+ `?all=true`), GET one, PATCH, DELETE, `/records` alias, Fernet encrypt/decrypt, 404 ownership rule; merge to `main` | 2 | 90 min | T-20 to T-25 and T-27 pass |
-| G5 | `routers/admin.py` (`/admin/users`, `/admin/sites`) and `routers/health.py`; merge to `main` | 3 | 45 min | `/health` shows `database: true`; admin route works with admin token |
-| G6 | Status-code evidence: save one `curl -v` + backend log line for 200, 201, 400, 401, 403, 404 to `05-status-codes/` | 3 | 30 min | Six files saved |
-| G7 | Database evidence: encrypted row vs API, `$2b$` hashes, health true then false, `ss` for 5432, 5432 refused from own phone (§5.3) | 3 | 45 min | T-08–T-11, T-20, T-28 pass; files in `04-`, `07-`, `02-` |
-| G8 | Write `report/phase1/parts/zainab.md` (DB link, encryption, sites CRUD, status codes, Q5); viva prep | 4 | 60 min | Part done; can explain 404 ownership, masked secret, Q5 |
+| ID | Task | Done when |
+|---|---|---|
+| G1 | Create the `minicf` DB user and database (§7.1), confirm `listen_addresses = 'localhost'`, help Ali and Zoha if their Postgres setup fails | `psql -h 127.0.0.1 -U minicf minicf` opens |
+| G2 | `schemas_sites.py`: `SiteCreate`, `SiteUpdate`, `SiteOut` (masked secret) | Bad slug / `ftp://` URL rejected in a Python shell |
+| G3 | Pull foundation, own `.env`, run the server; insert test users in psql and make tokens with `create_token` | `curl -b "token=..." .../sites` reaches the sites route |
+| G4 | `routers/sites.py`: POST, GET list (+ `?all=true`), GET one, PATCH, DELETE, `/records` alias, Fernet encrypt/decrypt, 404 ownership rule; merge to `main` | T-20 to T-25 and T-27 pass |
+| G5 | `routers/admin.py` (`/admin/users`, `/admin/sites`) and `routers/health.py`; merge to `main` | `/health` shows `database: true`; admin route works with admin token |
+| G6 | Status-code evidence: save one `curl -v` + backend log line for 200, 201, 400, 401, 403, 404 to `05-status-codes/` | Six files saved |
+| G7 | Database evidence: encrypted row vs API, `$2b$` hashes, health true then false, `ss` for 5432, 5432 refused from own phone (§5.3) | T-08–T-11, T-20, T-28 pass; files in `04-`, `07-`, `02-` |
+| G8 | Write `report/phase1/parts/zainab.md` (DB link, encryption, sites CRUD, status codes, Q5); viva prep | Part done; can explain 404 ownership, masked secret, Q5 |
 
 #### Zoha Sohail — `Z`
 
-| ID | Task | Session | Est. | Done when |
-|---|---|---|---|---|
-| Z1 | Own venv and local DB (§7.1–7.2); laptop and phone LAN IPs on home Wi-Fi; laptop can `ping` own phone; open TCP 9000 and 8000 in the firewall | 1 | 30 min | Zoha's row in the §5.3 table filled; ping to the phone works |
-| Z2 | `sockets/server.py` and `sockets/client.py` (with `--msg`, `--hold`); quick test 1 on own laptop | 1 | 30 min | Test 1 prints `LOCAL` |
-| Z3 | Socket tests 1–4 with own phone as partner device (§5.3); `ss`/`netstat` capture with `--hold 30`; fill the real test table; merge to `main` | 1 | 60 min | T-01 to T-05 pass; screenshots in `01-` and `02-` |
-| Z4 | `routers/whoami.py` with the same LOCAL rule; test local from own laptop and remote from own phone; merge to `main` | 2 | 45 min | T-06, T-07 pass; outputs in `03-whoami/` |
-| Z5 | `scripts/smoke.sh`: 14 checks (see T-31), PASS/FAIL per line, random email, non-zero exit on failure; merge to `main` | 2 | 60 min | Script runs; the checks for routes already merged pass |
-| Z6 | Create `report/phase1/evidence/` with the 7 subfolders; write `README.md` and test it by following it in a fresh clone | 3 | 45 min | T-34 passes |
-| Z7 | Run `smoke.sh` on merged `main` (with Ali); save output; check the evidence table row by row and chase missing files | 3 | 30 min | T-31, T-33 pass |
-| Z8 | Write `report/phase1/parts/zoha.md` (socket tests, connections, whoami, Q1–Q4, Git history); join all three parts into `report/phase1/report.md`; run the final rehearsal | 4 | 75 min | Report complete; can explain all 4 tests and `0.0.0.0` |
+| ID | Task | Done when |
+|---|---|---|
+| Z1 | Own venv and local DB (§7.1–7.2); laptop and phone LAN IPs on home Wi-Fi; laptop can `ping` own phone; open TCP 9000 and 8000 in the firewall | Zoha's row in the §5.3 table filled; ping to the phone works |
+| Z2 | `sockets/server.py` and `sockets/client.py` (with `--msg`, `--hold`); quick test 1 on own laptop | Test 1 prints `LOCAL` |
+| Z3 | Socket tests 1–4 with own phone as partner device (§5.3); `ss`/`netstat` capture with `--hold 30`; fill the real test table; merge to `main` | T-01 to T-05 pass; screenshots in `01-` and `02-` |
+| Z4 | `routers/whoami.py` with the same LOCAL rule; test local from own laptop and remote from own phone; merge to `main` | T-06, T-07 pass; outputs in `03-whoami/` |
+| Z5 | `scripts/smoke.sh`: 14 checks (see T-31), PASS/FAIL per line, random email, non-zero exit on failure; merge to `main` | Script runs; the checks for routes already merged pass |
+| Z6 | Create `report/phase1/evidence/` with the 7 subfolders; write `README.md` and test it by following it in a fresh clone | T-34 passes |
+| Z7 | Run `smoke.sh` on merged `main` (with Ali); save output; check the evidence table row by row and chase missing files | T-31, T-33 pass |
+| Z8 | Write `report/phase1/parts/zoha.md` (socket tests, connections, whoami, Q1–Q4, Git history); join all three parts into `report/phase1/report.md`; run the final rehearsal | Report complete; can explain all 4 tests and `0.0.0.0` |
 
-**Workload check:** Ali about 6 h, Zainab about 6 h, Zoha about 6 h 15 min. Everyone codes, tests, captures evidence, merges their own work and writes a report part.
+**Workload check:** the work is split evenly. Everyone codes, tests, captures evidence, merges their own work and writes a report part.
 
 ### 11.2 Task dependencies
 
@@ -1697,9 +1695,9 @@ Each task takes 20–90 minutes. "Est." is a rough guess. Progress ticks are kep
 
 **Critical chain:** `A1 → A2 → A3 → A4 → G3 → G4 → G5 → A7 → Z7 → Z8`
 
-### 11.3 Halfway mark (end of Session 2)
+### 11.3 Halfway mark
 
-By the end of Session 2, all of these must be true:
+At the halfway mark, all of these must be true:
 
 - [ ] The foundation (A1 to A4) is merged on `main`, and `/docs` loads for all three.
 - [ ] Register, login, logout, change password and `/auth/me` work (A5, A6).
@@ -1708,7 +1706,7 @@ By the end of Session 2, all of these must be true:
 - [ ] `/whoami` shows `local` and `remote` (Z4).
 - [ ] `smoke.sh` is written (Z5).
 
-**If something is not done:** the owner says so at once. Zoha (whose afternoon is lighter) helps test it, and we drop Should/Could items (§4) before any Must.
+**If something is not done:** the owner says so at once. Zoha helps test it, and we drop Should/Could items (§4) before any Must.
 
 ### 11.4 Phase 2 roles and interfaces (Phase 2)
 
@@ -1720,7 +1718,7 @@ Same rule as Phase 1: each person owns one area from start to finish, codes **an
 | **Zainab Tariq** | `G` | Frontend core + backend on VM2 | Vite project, `vite.config.js`, `router.js`, `api.js`, `auth.js`, `App.vue`, login/register/change-password pages, `gunicorn` in `requirements.txt`, `deploy/systemd/minicf-api.service`, backend on VM2, final integration + reboot test on the deployment host, Q5 |
 | **Zoha Sohail** | `Z` | Records pages + PostgreSQL on VM2 | `SitesView.vue`, `SiteFormView.vue`, `AdminView.vue`, PostgreSQL on VM2, `deploy/postgres/pg_hba.conf`, database evidence on the VMs (Phase 1 G7 redone), Q3 |
 
-**Interfaces to agree on in the Phase 2 kickoff (first 15 minutes):**
+**Interfaces to agree on in the Phase 2 kickoff:**
 
 | ID | Interface | Where it is written |
 |---|---|---|
@@ -1735,50 +1733,48 @@ Same rule as Phase 1: each person owns one area from start to finish, codes **an
 
 ### 11.5 Phase 2 task list per member (Phase 2)
 
-Progress ticks are kept in [TASK_ORDER.md](TASK_ORDER.md). Every member installs VirtualBox and **both VMs before the day** (§7.10). §5.18 shows which Phase 1 task each Phase 2 task moves onto the VMs.
+Progress ticks are kept in [TASK_ORDER.md](TASK_ORDER.md). Every member installs VirtualBox and **both VMs before starting** (§7.10). §5.18 shows which Phase 1 task each Phase 2 task moves onto the VMs.
 
 #### Ali Zafar Awan — `A` (Phase 2)
 
-| ID | Task | Session | Est. | Done when |
-|---|---|---|---|---|
-| A9 | Lab network (moves Z1 onto the VMs, §7.11): host-only network `192.168.20.0/24` with DHCP off, adapters on both VMs, `deploy/netplan/60-lab-web.yaml` + `60-lab-api.yaml`, VM1 `/etc/hosts`, SSH from the host, port forward `8080 → VM1:80`; merge to `main` at once. Tell the group: "network guide is in" | 1 | 60 min | T-45 to T-48 pass on Ali's laptop |
-| A10 | VM1 web server (§7.14): `deploy/nginx/lab.conf` (the PDF's config), Nginx installed and enabled, Zainab's first build copied to `/var/www/app`; merge to `main` | 1 | 45 min | T-52 passes; `http://192.168.20.10` shows the app; refreshing `/sites` works |
-| A11 | `/whoami` through the proxy (moves Z4 onto the VMs, FR-WHO-03): `x_real_ip`, `x_forwarded_for` and the log line in `routers/whoami.py`; `StatusView.vue`; evidence from the host and from **another laptop** through port 8080; merge to `main` | 2 | 45 min | T-55 passes; T-56 from another laptop; files in `07-` and `09-` |
-| A12 | Network evidence (addressing table with MACs, `ip addr/route/neigh` on both VMs and the host, pings both ways, `/etc/hosts`, `nsswitch.conf`, `ss -tulnp` on VM1); create `report/phase2/evidence/` with 10 subfolders; README "Deploy on two VMs" and "Test from a phone or another laptop" (moves Z6) | 3 | 60 min | T-46, T-47, T-48 pass with final screenshots; T-59 passes on Ali's laptop; Zoha repeats T-59 on Windows |
-| A13 | With Zainab on the deployment host (moves Z5, Z7): `smoke.sh` through VM1 from the host and from another laptop; PDF §6 "Done when" and the evidence table row by row; hostname in every screenshot; chase missing files. (Could: Option B, T-62, if two members meet) | 3 | 30 min | T-58, T-61 pass |
-| A14 | Write `report/phase2/parts/ali.md` (lab network, addressing, routing, name resolution, VirtualBox NAT and port forwarding, Nginx reverse proxy, two TCP connections, remote clients, Q1, Q2, Q4); join all three parts into `report/phase2/report.md`; run the final rehearsal | 4 | 75 min | Report complete; can explain Q1, Q2, Q4 and the PDF's Figure 3 |
+| ID | Task | Done when |
+|---|---|---|
+| A9 | Lab network (moves Z1 onto the VMs, §7.11): host-only network `192.168.20.0/24` with DHCP off, adapters on both VMs, `deploy/netplan/60-lab-web.yaml` + `60-lab-api.yaml`, VM1 `/etc/hosts`, SSH from the host, port forward `8080 → VM1:80`; merge to `main` at once. Tell the group: "network guide is in" | T-45 to T-48 pass on Ali's laptop |
+| A10 | VM1 web server (§7.14): `deploy/nginx/lab.conf` (the PDF's config), Nginx installed and enabled, Zainab's first build copied to `/var/www/app`; merge to `main` | T-52 passes; `http://192.168.20.10` shows the app; refreshing `/sites` works |
+| A11 | `/whoami` through the proxy (moves Z4 onto the VMs, FR-WHO-03): `x_real_ip`, `x_forwarded_for` and the log line in `routers/whoami.py`; `StatusView.vue`; evidence from the host and from **another laptop** through port 8080; merge to `main` | T-55 passes; T-56 from another laptop; files in `07-` and `09-` |
+| A12 | Network evidence (addressing table with MACs, `ip addr/route/neigh` on both VMs and the host, pings both ways, `/etc/hosts`, `nsswitch.conf`, `ss -tulnp` on VM1); create `report/phase2/evidence/` with 10 subfolders; README "Deploy on two VMs" and "Test from a phone or another laptop" (moves Z6) | T-46, T-47, T-48 pass with final screenshots; T-59 passes on Ali's laptop; Zoha repeats T-59 on Windows |
+| A13 | With Zainab on the deployment host (moves Z5, Z7): `smoke.sh` through VM1 from the host and from another laptop; PDF §6 "Done when" and the evidence table row by row; hostname in every screenshot; chase missing files. (Could: Option B, T-62, if two members meet) | T-58, T-61 pass |
+| A14 | Write `report/phase2/parts/ali.md` (lab network, addressing, routing, name resolution, VirtualBox NAT and port forwarding, Nginx reverse proxy, two TCP connections, remote clients, Q1, Q2, Q4); join all three parts into `report/phase2/report.md`; run the final rehearsal | Report complete; can explain Q1, Q2, Q4 and the PDF's Figure 3 |
 
 #### Zainab Tariq — `G` (Phase 2)
 
-| ID | Task | Session | Est. | Done when |
-|---|---|---|---|---|
-| G9 | Frontend skeleton: Vite + Vue in `frontend/`, vue-router, `vite.config.js` proxy, `api.js` (I-12), `router.js` with every route of §5.12 and an empty stub view for every owner, `main.js`, `style.css`; `node_modules/`, `dist/` in `.gitignore`; `gunicorn` in `requirements.txt`; merge to `main` at once | 1 | 45 min | `npm run dev` shows every stub page; `npm run build` works (Ali's A10 copies it to VM1) |
-| G10 | Backend on VM2 (moves A1–A4 onto the VMs, §7.13): `deploy/systemd/minicf-api.service`; code copied with `git archive`, venv, VM2 `.env`, seed, service enabled; merge to `main`. Tell the group: "backend guide is in" | 1 | 60 min | T-51 passes on Zainab's laptop |
-| G11 | `auth.js` (session, `loadMe`, `login`, `logout`), route guard, `App.vue` nav bar, `LoginView.vue`, `RegisterView.vue` | 2 | 60 min | T-36, T-38, T-39 pass |
-| G12 | `ChangePasswordView.vue`; dev evidence (DevTools: relative requests, HttpOnly cookie, empty `localStorage`); clean `npm run build` + `grep` of `dist/`; merge to `main` | 2 | 45 min | T-37, T-40, T-41 pass; files in `01-frontend-dev/` |
-| G13 | Integration on the deployment host (moves A7 onto the VMs). The host is Ali's laptop (OD-11): Zainab leads on a call while Ali shares the screen and types. Latest `main` deployed on both VMs; browser test on `http://192.168.20.10`; reboot test; remote test from **another laptop** (Zainab's own over Tailscale, or one on Ali's Wi-Fi); secrets check; admin route 200/403/401 again through VM1 | 3 | 60 min | T-53, T-57, T-60 pass; T-56 from another laptop; files in `06-`, `08-`, `09-` |
-| G14 | Write `report/phase2/parts/zainab.md` (frontend structure, `api.js` and relative URLs, login with an HttpOnly cookie + `/auth/me`, Vite proxy vs Nginx, gunicorn, the systemd unit, Q5); viva prep | 4 | 60 min | Part done; can explain why the frontend never sees the token and why the browser never talks to VM2 |
+| ID | Task | Done when |
+|---|---|---|
+| G9 | Frontend skeleton: Vite + Vue in `frontend/`, vue-router, `vite.config.js` proxy, `api.js` (I-12), `router.js` with every route of §5.12 and an empty stub view for every owner, `main.js`, `style.css`; `node_modules/`, `dist/` in `.gitignore`; `gunicorn` in `requirements.txt`; merge to `main` at once | `npm run dev` shows every stub page; `npm run build` works (Ali's A10 copies it to VM1) |
+| G10 | Backend on VM2 (moves A1–A4 onto the VMs, §7.13): `deploy/systemd/minicf-api.service`; code copied with `git archive`, venv, VM2 `.env`, seed, service enabled; merge to `main`. Tell the group: "backend guide is in" | T-51 passes on Zainab's laptop |
+| G11 | `auth.js` (session, `loadMe`, `login`, `logout`), route guard, `App.vue` nav bar, `LoginView.vue`, `RegisterView.vue` | T-36, T-38, T-39 pass |
+| G12 | `ChangePasswordView.vue`; dev evidence (DevTools: relative requests, HttpOnly cookie, empty `localStorage`); clean `npm run build` + `grep` of `dist/`; merge to `main` | T-37, T-40, T-41 pass; files in `01-frontend-dev/` |
+| G13 | Integration on the deployment host (moves A7 onto the VMs). The host is Ali's laptop (OD-11): Zainab leads on a call while Ali shares the screen and types. Latest `main` deployed on both VMs; browser test on `http://192.168.20.10`; reboot test; remote test from **another laptop** (Zainab's own over Tailscale, or one on Ali's Wi-Fi); secrets check; admin route 200/403/401 again through VM1 | T-53, T-57, T-60 pass; T-56 from another laptop; files in `06-`, `08-`, `09-` |
+| G14 | Write `report/phase2/parts/zainab.md` (frontend structure, `api.js` and relative URLs, login with an HttpOnly cookie + `/auth/me`, Vite proxy vs Nginx, gunicorn, the systemd unit, Q5); viva prep | Part done; can explain why the frontend never sees the token and why the browser never talks to VM2 |
 
 #### Zoha Sohail — `Z` (Phase 2)
 
-| ID | Task | Session | Est. | Done when |
-|---|---|---|---|---|
-| Z9 | PostgreSQL on VM2 (moves G1 onto the VMs, §7.12): install, `minicf` user + DB with a SCRAM password, `listen_addresses = 'localhost'`, `deploy/postgres/pg_hba.conf`; merge to `main`. Tell the group: "database guide is in" | 1 | 45 min | `ss` on VM2 shows `127.0.0.1:5432` only; `psql -h 127.0.0.1 -U minicf minicf` works; T-49 fully passes once G10 is in |
-| Z10 | `SitesView.vue`: records table (name, slug, origin URL, masked secret, cache settings, status, created), Delete with confirm, Edit link, "Show all" switch for admins, empty state | 1 | 60 min | Sites made with curl show in the list; delete works (T-43, delete part) |
-| Z11 | `SiteFormView.vue`: create mode (name, slug, origin URL, secret) and edit mode (name, `cache_enabled`, `cache_ttl_s`, `rate_limit_per_min`); shows the server's 400 message; merge to `main` | 2 | 60 min | T-42, T-43 pass |
-| Z12 | `AdminView.vue`: all users and all sites tables; merge to `main` | 2 | 45 min | T-44 passes |
-| Z13 | Database and integration evidence on the VMs (moves G2–G7 onto the VMs): psql ciphertext on VM2 next to the record in the browser, `$2b$` hashes, health true → `sudo systemctl stop postgresql` → false → true, `ss` on VM2, `pg_hba.conf`, 5432 refused from VM1; browser login/form/list through VM1; remote test from **own phone** (8000 and 5432 refused) | 3 | 45 min | T-49, T-50, T-54 pass; T-56 from Zoha's phone; files in `05-`, `06-`, `09-`, `10-` |
-| Z14 | Write `report/phase2/parts/zoha.md` (records pages, form validation, PostgreSQL on VM2, `listen_addresses` vs `pg_hba.conf`, scram-sha-256, Q3); viva prep | 4 | 60 min | Part done; can explain the two DB locks and Q3 |
+| ID | Task | Done when |
+|---|---|---|
+| Z9 | PostgreSQL on VM2 (moves G1 onto the VMs, §7.12): install, `minicf` user + DB with a SCRAM password, `listen_addresses = 'localhost'`, `deploy/postgres/pg_hba.conf`; merge to `main`. Tell the group: "database guide is in" | `ss` on VM2 shows `127.0.0.1:5432` only; `psql -h 127.0.0.1 -U minicf minicf` works; T-49 fully passes once G10 is in |
+| Z10 | `SitesView.vue`: records table (name, slug, origin URL, masked secret, cache settings, status, created), Delete with confirm, Edit link, "Show all" switch for admins, empty state | Sites made with curl show in the list; delete works (T-43, delete part) |
+| Z11 | `SiteFormView.vue`: create mode (name, slug, origin URL, secret) and edit mode (name, `cache_enabled`, `cache_ttl_s`, `rate_limit_per_min`); shows the server's 400 message; merge to `main` | T-42, T-43 pass |
+| Z12 | `AdminView.vue`: all users and all sites tables; merge to `main` | T-44 passes |
+| Z13 | Database and integration evidence on the VMs (moves G2–G7 onto the VMs): psql ciphertext on VM2 next to the record in the browser, `$2b$` hashes, health true → `sudo systemctl stop postgresql` → false → true, `ss` on VM2, `pg_hba.conf`, 5432 refused from VM1; browser login/form/list through VM1; remote test from **own phone** (8000 and 5432 refused) | T-49, T-50, T-54 pass; T-56 from Zoha's phone; files in `05-`, `06-`, `09-`, `10-` |
+| Z14 | Write `report/phase2/parts/zoha.md` (records pages, form validation, PostgreSQL on VM2, `listen_addresses` vs `pg_hba.conf`, scram-sha-256, Q3); viva prep | Part done; can explain the two DB locks and Q3 |
 
-**Building your own VMs on the day:** besides your own tasks, everyone follows the four guides on their own laptop as soon as they are merged: network (A9), PostgreSQL (Z9), backend (G10), Nginx (A10). This is the "VMs ready on every laptop" step in TASK_ORDER (about 45 minutes, mostly copy-paste).
-
-**Workload check:** Ali about 5 h 15 min, Zainab about 5 h 30 min, Zoha about 5 h 15 min, plus about 45 min each to build the VMs on the day and about 1 hour to install VirtualBox and both VMs before the day.
+**Building your own VMs:** besides your own tasks, everyone follows the four guides on their own laptop as soon as they are merged: network (A9), PostgreSQL (Z9), backend (G10), Nginx (A10). This is the "VMs ready on every laptop" step in TASK_ORDER (mostly copy-paste).
 
 **Answers to Phase 2 Q1–Q5:** Q1 (subnet, direct vs gateway), Q2 (`nsswitch.conf`, DNS) and Q4 (client IP through Nginx) → Ali; Q3 (`127.0.0.1` vs `0.0.0.0` vs a specific IP) → Zoha; Q5 (why the browser never talks to the backend) → Zainab.
 
 ### 11.6 Phase 2 task dependencies (Phase 2)
 
-"Nothing" means the task can start right away after the kickoff (VirtualBox and both VMs were installed before the day).
+"Nothing" means the task can start right away after the kickoff (VirtualBox and both VMs were installed before starting).
 
 | Task | Waits for | Why |
 |---|---|---|
@@ -1804,7 +1800,7 @@ Progress ticks are kept in [TASK_ORDER.md](TASK_ORDER.md). Every member installs
 
 **Critical chain:** `A9 + Z9 → G10 → A11 → G13 → A13 → A14` (the frontend chain `G9 → G11 → G12` runs beside it and joins at G13).
 
-### 11.7 Phase 2 halfway mark (end of Session 2) (Phase 2)
+### 11.7 Phase 2 halfway mark (Phase 2)
 
 - [ ] Both VMs run on **all three laptops** with the network, PostgreSQL, the backend and Nginx set up (A9, Z9, G10, A10).
 - [ ] Login, register, change password and logout are merged and work in dev (G9, G11, G12).
@@ -1817,46 +1813,30 @@ Progress ticks are kept in [TASK_ORDER.md](TASK_ORDER.md). Every member installs
 
 ## 12. Milestones
 
-Example times for one day. Shift them to your real start time.
+The milestones are listed in the order they must be reached.
 
-| Milestone | When | What is true |
-|---|---|---|
-| M0 Prepared | Before the day | Python 3.12+, Git, VS Code, PostgreSQL 16+ installed; Ali and Zainab added as repo collaborators; personal branches created; Zoha and Zainab have their phones set up as partner devices (§5.3) |
-| M1 Kickoff done | Session 1, first 45 min (09:00–09:45) | Interfaces I-01 to I-10 agreed; skeleton on `main`; DB created on every laptop; Zoha's and Zainab's laptops can reach their own phones |
-| M2 Sockets proven | End of Session 1 (11:15) | Socket tests 1–4 pass; security helpers written |
-| M3 Foundation merged | Early Session 2 (12:00) | `main` runs, `/docs` loads, seed works |
-| **M4 HALFWAY** | **End of Session 2 (13:45)** | See §11.3 |
-| M5 Feature complete | Mid Session 3 (15:30) | All features merged on `main` |
-| M6 Evidence complete | End of Session 3 (16:45) | `smoke.sh` passes on `main`; every evidence row has a file |
-| M7 Ready to submit | End of Session 4 (19:00) | Report joined, Q1–Q5 answered, demo rehearsed, every member can explain their part |
-
-| Session | Example time | Ali | Zainab | Zoha |
-|---|---|---|---|---|
-| 1 | 09:00–11:15 | A1, A2, A3 | G1, G2 (then read PDF §3.2, 3.5, 3.6 and draft `sites.py`) | Z1, Z2, Z3 |
-| 2 | 11:30–13:45 | A4, A5, A6 | G3, G4 | Z4, Z5 |
-| — | 13:45–14:30 | Break | Break | Break |
-| 3 | 14:30–16:45 | A7 | G5, G6, G7 | Z6, Z7 |
-| 4 | 17:00–19:00 | A8 | G8 | Z8; all three rehearse in the last 30 min |
+| Milestone | What is true |
+|---|---|
+| M0 Prepared | Python 3.12+, Git, VS Code, PostgreSQL 16+ installed; Ali and Zainab added as repo collaborators; personal branches created; Zoha and Zainab have their phones set up as partner devices (§5.3) |
+| M1 Kickoff done | Interfaces I-01 to I-10 agreed; skeleton on `main`; DB created on every laptop; Zoha's and Zainab's laptops can reach their own phones |
+| M2 Sockets proven | Socket tests 1–4 pass; security helpers written |
+| M3 Foundation merged | `main` runs, `/docs` loads, seed works |
+| **M4 HALFWAY** | See §11.3 |
+| M5 Feature complete | All features merged on `main` |
+| M6 Evidence complete | `smoke.sh` passes on `main`; every evidence row has a file |
+| M7 Ready to submit | Report joined, Q1–Q5 answered, demo rehearsed, every member can explain their part |
 
 **Phase 2 milestones (Phase 2):**
 
-| Milestone | When | What is true |
-|---|---|---|
-| P2-M0 Prepared | Before the day | VirtualBox 7, both VMs installed (user `lab`, OpenSSH) and Node.js 22 on every laptop; phones / another laptop ready (§5.16); Phase 1 still runs from `main` |
-| P2-M1 Kickoff done | Session 1, first 45 min | Interfaces I-11 to I-18 agreed; A9 (network guide) and G9 (frontend skeleton) merged |
-| P2-M2 VMs ready | Mid Session 2 | Network, PostgreSQL, backend and Nginx set up on both VMs on every laptop; login and register work in dev |
-| **P2-M3 HALFWAY** | **End of Session 2** | See §11.7 |
-| P2-M4 Deployed | Mid Session 3 | Latest `main` on both VMs of the deployment host; remote clients work |
-| P2-M5 Evidence complete | End of Session 3 | `smoke.sh` through VM1 passes from the host and from another laptop; reboot test passed; every PDF §4 row has a file |
-| P2-M6 Ready to submit | End of Session 4 | `report/phase2/report.md` joined, Q1–Q5 answered, demo rehearsed |
-
-| Session | Ali | Zainab | Zoha |
-|---|---|---|---|
-| 1 | A9, A10 | G9, G10 | Z9, Z10 |
-| 2 | A11; your own VMs | G11, G12; your own VMs | Z11, Z12; your own VMs |
-| — | Break | Break | Break |
-| 3 | A12, A13 | G13 | Z13 |
-| 4 | A14; all three rehearse in the last 30 min | G14 | Z14 |
+| Milestone | What is true |
+|---|---|
+| P2-M0 Prepared | VirtualBox 7, both VMs installed (user `lab`, OpenSSH) and Node.js 22 on every laptop; phones / another laptop ready (§5.16); Phase 1 still runs from `main` |
+| P2-M1 Kickoff done | Interfaces I-11 to I-18 agreed; A9 (network guide) and G9 (frontend skeleton) merged |
+| P2-M2 VMs ready | Network, PostgreSQL, backend and Nginx set up on both VMs on every laptop; login and register work in dev |
+| **P2-M3 HALFWAY** | See §11.7 |
+| P2-M4 Deployed | Latest `main` on both VMs of the deployment host; remote clients work |
+| P2-M5 Evidence complete | `smoke.sh` through VM1 passes from the host and from another laptop; reboot test passed; every PDF §4 row has a file |
+| P2-M6 Ready to submit | `report/phase2/report.md` joined, Q1–Q5 answered, demo rehearsed |
 
 ---
 
@@ -1946,27 +1926,27 @@ T-36 to T-44 run in development (`npm run dev` + the Phase 1 backend on `127.0.0
 
 | ID | Risk | Chance | Impact | What we do |
 |---|---|---|---|---|
-| R-01 | One day is very tight | High | High | Small tasks, clear order, halfway check; drop Could, then Should, never Must |
+| R-01 | Time is very tight | High | High | Small tasks, clear order, halfway check; drop Could, then Should, never Must |
 | R-02 | Ali's foundation is late, so Zainab and Zoha wait | Medium | High | A1 first thing; Zainab drafts `sites.py` from the agreed interfaces while waiting; Zoha's sockets need no backend |
-| R-03 | Home Wi-Fi blocks phone ↔ laptop traffic (AP isolation, guest network) | Medium | High | Check with `ping` before the day; fallback 1: laptop joins the phone's own hotspot; fallback 2: Tailscale (§5.3) |
+| R-03 | Home Wi-Fi blocks phone ↔ laptop traffic (AP isolation, guest network) | Medium | High | Check with `ping` before starting; fallback 1: laptop joins the phone's own hotspot; fallback 2: Tailscale (§5.3) |
 | R-04 | Firewall blocks tests 4 / whoami remote | High | Medium | Open TCP 9000 and 8000 in Z1 (§7.7) |
-| R-05 | Postgres install or `listen_addresses` problems (especially Windows) | Medium | High | Install before the day; Zainab helps in G1 |
+| R-05 | Postgres install or `listen_addresses` problems (especially Windows) | Medium | High | Install before starting; Zainab helps in G1 |
 | R-06 | A secret gets committed | Low | High | `.gitignore` is the first commit; check in A7; if it happens, make new keys |
 | R-07 | Merge conflicts | Low | Medium | One owner per file; report parts in separate files; one merge at a time |
 | R-08 | A broken change reaches `main` (there is no review step) | Medium | Medium | Merge `main` into your branch and test before merging; one merge at a time; run `smoke.sh` after merges (Z5) |
 | R-09 | Zoha or Zainab has no second device at home | Low | Medium | Borrow a family member's phone or laptop on the same Wi-Fi; else Tailscale (§5.3) |
 | R-10 | TA does not accept Mini Cloudflare or a 3-person group | Low | High | Ask early (OD-01, OD-02); sites already act as form records |
-| R-11 | A member cannot explain their part in the viva | Medium | High | Everyone writes their own report part; rehearsal in Session 4 |
-| R-12 (Phase 2) | VMs not installed before the day (the Ubuntu install alone takes about 30 min per VM) | Medium | High | P2-M0 check the evening before; install both VMs in parallel |
+| R-11 | A member cannot explain their part in the viva | Medium | High | Everyone writes their own report part; final rehearsal |
+| R-12 (Phase 2) | VMs not installed before starting (the Ubuntu install alone takes about 30 min per VM) | Medium | High | P2-M0 check before the kickoff; install both VMs in parallel |
 | R-13 (Phase 2) | A laptop is too weak for two VMs (RAM, disk) | Low | High | 8 GB RAM is enough (VM1 1 GB, VM2 1.5 GB); lower VM1 to 768 MB; worst case, that member works on the deployment host over a screen-share call |
 | R-14 (Phase 2) | Linux: VirtualBox refuses `192.168.20.x` for the host-only network, or Secure Boot blocks its modules | High | Medium | `/etc/vbox/networks.conf` (§7.10); sign the modules or turn Secure Boot off |
-| R-15 (Phase 2) | `192.168.20.0/24` clashes with the home Wi-Fi | Low | High | Check `ip route` / `ipconfig` before the day; tell the group in the kickoff |
+| R-15 (Phase 2) | `192.168.20.0/24` clashes with the home Wi-Fi | Low | High | Check `ip route` / `ipconfig` before starting; tell the group in the kickoff |
 | R-16 (Phase 2) | A netplan mistake cuts the VM off the lab network | Medium | Low | Fix it in the VM's console window; `sudo netplan try` rolls back by itself |
 | R-17 (Phase 2) | Nginx stops: "host not found in upstream api.lab.local" | Medium | Low | Add the `/etc/hosts` line first (A9), then `nginx -t` |
 | R-18 (Phase 2) | Someone adds `--forwarded-allow-ips`, so the client-IP evidence shows the real client instead of `192.168.20.10` | Low | Medium | FR-WHO-04; G13 checks the unit file |
 | R-19 (Phase 2) | Port 8080 blocked by the host firewall, or already in use | Medium | Low | `sudo ufw allow 8080/tcp` / Windows inbound rule; else forward 8081 and use that |
 | R-20 (Phase 2) | The Wi-Fi blocks phone ↔ laptop traffic (AP isolation) | Medium | Medium | Phone hotspot, another laptop, or Tailscale (§5.16) |
-| R-21 (Phase 2) | Old Node.js, so `npm create vite` or `npm run build` fails | Medium | Low | Node.js 22 LTS before the day |
+| R-21 (Phase 2) | Old Node.js, so `npm create vite` or `npm run build` fails | Medium | Low | Node.js 22 LTS before starting |
 | R-22 (Phase 2) | A secret is copied to a VM or committed | Low | High | `git archive` sends only committed files; `.env` made on VM2; T-60 |
 | R-23 (Phase 2) | Option B: the Wi-Fi drops bridged VM traffic | Medium | Low | Phone hotspot or Ethernet; else stay on Option A (B is only a Could) |
 | R-24 (Phase 2) | Conflicts in shared files (`router.js`, `requirements.txt`) | Low | Medium | One owner each; Zainab creates all stubs in G9 and adds `gunicorn` there |
@@ -2000,14 +1980,14 @@ T-36 to T-44 run in development (`npm run dev` + the Phase 1 backend on `127.0.0
 |---|---|---|---|
 | OD-01 | The PDF says group size 2; we are 3. Is the scope the same? | TA | Same scope, bigger split (this plan) |
 | OD-02 | Is Mini Cloudflare approved, with sites as the "form records"? | TA | Yes, proceed |
-| OD-03 | What is the exact deadline (date and time)? | Course / TA | End of the planned day |
+| OD-03 | What is the exact deadline (date and time)? | Course / TA | Not confirmed yet |
 | OD-04 | Report format: Markdown → PDF, or Word? | All three | `report/phase1/report.md`, exported to PDF |
 | OD-05 | ~~Update `GIT_GUIDE.md` to match this plan~~ **Done** (2026-12-09): personal branches, each member merges their own branch into `main` (no pull requests), task IDs, file ownership | All three | — |
 | OD-06 | ~~Which network for the tests (home Wi-Fi, university Wi-Fi, phone hotspot)?~~ **Decided** (2026-12-09): we work from three homes, so each member's home Wi-Fi with their own phone as the partner device; all laptops on Linux (§5.3) | All three, in kickoff | — |
 | OD-09 | Does the TA accept a phone (or Tailscale `100.x` IPs) as the partner machine for tests 2, 4, whoami remote and 5432 refused? | TA | Yes: a phone on the same Wi-Fi behaves exactly like a partner laptop |
 | OD-07 | Format of the viva / demo (live, recorded, per member)? | TA | Live, each member explains their own part |
 | OD-08 | Split `system.py` into `health.py` and `whoami.py` (differs from the master doc)? | All three | Yes, split (one owner per file) |
-| OD-10 (Phase 2) | What is the Phase 2 deadline, and is it again one day? | Course / TA | One day, 4 sessions (this plan) |
+| OD-10 (Phase 2) | What is the Phase 2 deadline? | Course / TA | Not confirmed yet |
 | OD-11 (Phase 2) | Whose laptop is the deployment host for the final run and evidence? | All three, in kickoff | Ali's Linux laptop: Ali owns the network evidence, and one host keeps the MACs and screenshots consistent |
 | OD-12 (Phase 2) | The PDF picks XX from "Partner A" in a group of 2. With 3 members, is the lowest roll number (BSCS25020 → XX = 20, hostnames `bscs25020-…`) right? | TA | Yes, lowest roll number |
 | OD-13 (Phase 2) | Option A (both VMs on one laptop) or Option B (VM2 on a partner's laptop)? | All three | **TA allows both (2026-12-11).** Option A on every laptop; Option B only if two members meet (Could, §5.17) |
