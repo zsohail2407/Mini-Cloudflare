@@ -1,0 +1,68 @@
+# Mini Cloudflare in Docker (Phase 3, SRS §5.24 and §7.22). Owner: Zoha.
+# Runs on the Docker VM bscs25020-docker (192.168.20.30) from /opt/minicf:
+#   cp .env.example .env   (fill in new values, chmod 600 .env)
+#   docker compose up -d --build
+#
+# Three containers on one bridge network, lab-net. They find each other by
+# service name (api, db) through Docker's DNS, so no container IP is written here.
+# Only web publishes a port (443). api (8000) and db (5432) are not published.
+# Start order: db healthy -> api healthy -> web.
+
+name: minicf
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: minicf
+      POSTGRES_DB: minicf
+      # Only used the first time, when the db-data volume is empty.
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    networks: [lab-net]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U minicf -d minicf"]
+      interval: 5s
+      retries: 12
+    restart: unless-stopped
+
+  api:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    hostname: bscs25020-docker-api
+    environment:
+      DATABASE_URL: postgresql+psycopg2://minicf:${DB_PASSWORD}@db:5432/minicf
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      JWT_EXPIRE_MIN: ${JWT_EXPIRE_MIN:-30}
+      FERNET_KEY: ${FERNET_KEY:?set FERNET_KEY in .env}
+      COOKIE_SECURE: "true"
+      SERVER_IP: 192.168.20.30
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [lab-net]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=4)"]
+      interval: 5s
+      retries: 12
+    restart: unless-stopped
+
+  web:
+    build: { context: ., dockerfile: deploy/web/Dockerfile }
+    ports:
+      - "443:443"
+    volumes:
+      - ./certs:/etc/nginx/tls:ro
+    depends_on:
+      api: { condition: service_healthy }
+    networks: [lab-net]
+    restart: unless-stopped
+
+networks:
+  lab-net:
+    name: lab-net
+
+volumes:
+  db-data:
+    name: db-data
